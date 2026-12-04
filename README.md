@@ -51,7 +51,37 @@ What this run says:
 - `cyclic_3` matches `mid_turn` coverage with slightly fewer calls and tokens;
 - on the pollution stress case, `cyclic_3` used **57 tokens / 3 calls** versus **75 tokens / 5 calls** for `mid_turn`, with the same coverage.
 
-This is a smoke-suite result, not a general claim. The next step is a held-out set and LLM-generated probes.
+This is a smoke-suite result, not a general claim. The next step is a held-out set and a stronger independent judge.
+
+## LLM mode
+
+The LLM mode adds real generation and LLM-generated mid-turn probes. It needs an OpenAI-compatible endpoint and a key in the environment; the key is never written to the repo.
+
+```bash
+pip install -e ".[llm]"
+export OPENAI_API_KEY=...
+export OPENAI_BASE_URL=https://api.deepseek.com/v1
+export LLM_MODEL=deepseek-chat
+python run_llm.py
+```
+
+Current LLM results (`deepseek-chat`, 14 cases, 70 runs):
+
+```text
+strategy         coverage  precision  pollution  judge  facts  action  halluc  llm calls  retrievals  tokens
+turn_once           0.143      0.669      0.319   3.50   0.43    1.00    0.07       1.00        1.00    13.4
+pinned_profile      0.393      0.589      0.377   3.71   0.57    1.00    0.00       1.00        1.00    21.2
+entity_index        0.143      0.669      0.319   3.57   0.43    1.00    0.00       1.00        1.00    13.4
+mid_turn            0.500      0.746      0.231   3.57   0.43    1.00    0.07       2.07        2.21    20.4
+cyclic_3            0.571      0.788      0.181   3.79   0.50    1.00    0.07       2.14        2.50    21.3
+```
+
+Observations:
+
+- `cyclic_3` had the best coverage and judge score in this run, at the cost of more retrieval calls than `mid_turn`;
+- `pinned_profile` is cheap and strong on stable facts, but pollutes negative controls;
+- retrieval coverage is not the same as answer usage: in `allergy_lunch`, the allergy fact reached the context for `mid_turn` and `cyclic_3`, but the generated answer still ignored it;
+- ambiguity is where mid-turn recall helps most: `two_contacts` needs both people in context before the model can ask the right clarifying question.
 
 ## Run
 
@@ -64,12 +94,15 @@ Outputs:
 
 - `results/results.json`
 - `results/results.md`
+- `results/llm_results.json` (after `run_llm.py`)
+- `results/llm_results.md`
 
 ## Layout
 
 ```text
 cases/recall_cases.yaml       benchmark cases
-src/memory_recall_bench/      models, BM25, strategies, evaluation
+src/memory_recall_bench/      models, BM25, strategies, evaluation, LLM pipeline
+run_llm.py                    LLM-mode entrypoint
 tests/                        smoke and strategy tests
 results/                      generated reports
 ```
@@ -77,6 +110,7 @@ results/                      generated reports
 ## Limitations
 
 - Retrieval is lexical BM25, not neural embeddings. That is intentional for reproducibility, but it is not a drop-in simulation of a production vector store.
-- Mid-turn probes are scripted. A real agent would generate them from its own draft; that mode is the next addition.
-- Evaluation is retrieval/context-level. Action-level checks such as "ask a clarifying question" or "refuse to write a secret" need a generation layer and a judge.
+- The deterministic mode uses scripted probes; the LLM mode generates probes from a draft. The two modes should not be mixed when comparing numbers.
+- The judge is the same model family as the generator. Treat judge scores as directional, not as an independent evaluation.
+- Evaluation is retrieval/context-level unless LLM mode is used. Action-level checks such as "ask a clarifying question" or "refuse to write a secret" need the generation layer and a judge.
 - 14 cases are enough to find obvious failures, not enough to rank strategies reliably. Expand and hold out cases before making strong claims.

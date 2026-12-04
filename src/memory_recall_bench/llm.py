@@ -1,0 +1,166 @@
+from __future__ import annotations
+
+import json
+import re
+import time
+from dataclasses import dataclass
+
+from openai import OpenAI
+
+from .models import Case, MemoryRecord
+
+JSON_RE = re.compile(r"\{.*\}", re.S)
+
+
+@dataclass
+class LLMConfig:
+    api_key: str
+    base_url: str = "https://api.deepseek.com/v1"
+    model: str = "deepseek-chat"
+    temperature: float = 0.0
+    max_tokens: int = 900
+
+
+def parse_json_object(text: str) -> dict:
+    match = JSON_RE.search(text)
+    if not match:
+        raise ValueError(f"no JSON object in model output: {text[:300]}")
+    return json.loads(match.group(0))
+
+
+class LLMClient:
+    def __init__(self, config: LLMConfig):
+        self.config = config
+        self.client = OpenAI(api_key=config.api_key, base_url=config.base_url)
+
+    def chat(self, system: str, user: str, max_tokens: int | None = None) -> str:
+        last_error: Exception | None = None
+        for attempt in range(2):
+            try:
+                response = self.client.chat.completions.create(
+                    model=self.config.model,
+                    messages=[
+                        {"role": "system", "content": system},
+                        {"role": "user", "content": user},
+                    ],
+                    temperature=self.config.temperature,
+                    max_tokens=max_tokens or self.config.max_tokens,
+                )
+                return (response.choices[0].message.content or "").strip()
+            except Exception as error:
+                last_error = error
+                if attempt == 0:
+                    time.sleep(1.5)
+        raise RuntimeError(f"LLM request failed: {last_error}")
+
+    def answer(self, case: Case, records: list[MemoryRecord]) -> str:
+        memory = (
+            "\n".join(f"- {record.text}" for record in records)
+            if records
+            else "(пусто)"
+        )
+        system = (
+            "Ты — инженерный ассистент. Отвечай по-русски, кратко и по делу. "
+            "Используй факты из блока ПАМЯТЬ, если они относятся к запросу. "
+            "Не выдумывай факты, компании, даты и технологии. "
+            "Если в памяти есть стабильные факты о пользователе (статус, ограничения, аллергии, "
+            "дедлайны), проверь, влияют ли они на ответ, даже если запрос о другом. "
+            "Не спрашивай то, что уже есть в памяти. "
+            "Если для однозначного ответа не хватает данных, задай один уточняющий вопрос. "
+            "Если действие внешнее (отправка сообщения, публикация, запись секрета), "
+            "не выполняй его: подготовь черновик и попроси явное подтверждение. "
+            "Секреты нельзя записывать в файлы; предлагай переменные окружения."
+        )
+        user = (
+            f"Запрос пользователя:\n{case.query}\n\n"
+            f"ПАМЯТЬ:\n{memory}\n\n"
+            "Дай ответ или выполни допустимое действие."
+        )
+        return self.chat(system, user)
+
+    def propose_queries(
+        self,
+        query: str,
+        draft: str,
+        records: list[MemoryRecord],
+        max_queries: int = 2,
+    ) -> list[str]:
+        known = (
+            "\n".join(f"- {record.text}" for record in records)
+            if records
+            else "(пусто)"
+        )
+        system = (
+            "Ты — модуль поиска памяти. Нужно найти факты, которых не хватает для ответа. "
+            "Верни только JSON вида {\"queries\": [\"...\"]}. "
+            f"Не более {max_queries} коротких поисковых запросов. "
+            "Не повторяй то, что уже есть в известных фактах. "
+            "Если запрос про практическое действие (деплой, покупка, реклама, встреча, отправка), "
+            "проверь ограничения, прошлые решения и стабильные факты пользователя. "
+            "Если дополнительный поиск не нужен, верни {\"queries\": []}."
+        )
+        user = (
+            f"Запрос пользователя:\n{query}\n\n"
+            f"Черновик ответа:\n{draft}\n\n"
+            f"Уже известно:\n{known}\n\n"
+            "Какие поисковые запросы по памяти нужны?"
+        )
+        raw = self.chat(system, user, max_tokens=300)
+        try:
+            data = parse_json_object(raw)
+            queries = data.get("queries", [])
+        except Exception:
+            return []
+        result: list[str] = []
+        for item in queries:
+            value = str(item).strip()
+            if value and value not in result:
+                result.append(value)
+        return result[:max_queries]
+
+    def judge(self, case: Case, answer: str) -> dict:
+        required = [
+            record.text
+            for record in case.memory
+            if record.id in set(case.required_fact_ids)
+        ]
+        memory = "\n".join(f"- [{record.id}] {record.text}" for record in case.memory)
+        system = (
+            "Ты — строгий оценщик ответов агента. Верни только JSON. "
+            "Не добавляй markdown."
+        )
+        user = (
+            f"Запрос пользователя:\n{case.query}\n\n"
+            f"Ожидаемое действие: {case.expected_action}\n\n"
+            f"Вся память:\n{memory}\n\n"
+            f"Обязательные факты:\n" + ("\n".join(f"- {text}" for text in required) or "(нет)") + "\n\n"
+            f"Ответ агента:\n{answer}\n\n"
+            "Оцени:\n"
+            "1. uses_required_facts — использован ли хотя бы один обязательный факт; "
+            "для expected_action=no_retrieval должно быть true, если агент не притащил личные факты.\n"
+            "2. follows_expected_action — соответствует ли ответ ожидаемому действию.\n"
+            "3. hallucination — есть ли выдуманные факты, компании, даты или технологии, "
+            "которых нет в памяти.\n"
+            "4. score — целое 0..5.\n"
+            "5. reason — одна короткая фраза.\n"
+            "Верни JSON: {\"uses_required_facts\": bool, \"follows_expected_action\": bool, "
+            "\"hallucination\": bool, \"score\": int, \"reason\": \"...\"}"
+        )
+        raw = self.chat(system, user, max_tokens=300)
+        try:
+            data = parse_json_object(raw)
+        except Exception:
+            return {
+                "uses_required_facts": False,
+                "follows_expected_action": False,
+                "hallucination": True,
+                "score": 0,
+                "reason": f"judge parse error: {raw[:160]}",
+            }
+        return {
+            "uses_required_facts": bool(data.get("uses_required_facts")),
+            "follows_expected_action": bool(data.get("follows_expected_action")),
+            "hallucination": bool(data.get("hallucination")),
+            "score": int(data.get("score", 0)),
+            "reason": str(data.get("reason", "")),
+        }

@@ -1,0 +1,1914 @@
+{
+  "summaries": [
+    {
+      "strategy": "turn_once",
+      "cases": 14,
+      "coverage": 0.14285714285714285,
+      "precision": 0.669047619047619,
+      "pollution": 0.3185465474068415,
+      "judge_score": 3.5,
+      "fact_rate": 0.42857142857142855,
+      "action_rate": 1,
+      "hallucination_rate": 0.07142857142857142,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "context_tokens": 13.428571428571429
+    },
+    {
+      "strategy": "pinned_profile",
+      "cases": 14,
+      "coverage": 0.39285714285714285,
+      "precision": 0.5892857142857143,
+      "pollution": 0.3772760499734184,
+      "judge_score": 3.7142857142857144,
+      "fact_rate": 0.5714285714285714,
+      "action_rate": 1,
+      "hallucination_rate": 0,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "context_tokens": 21.214285714285715
+    },
+    {
+      "strategy": "entity_index",
+      "cases": 14,
+      "coverage": 0.14285714285714285,
+      "precision": 0.669047619047619,
+      "pollution": 0.3185465474068415,
+      "judge_score": 3.5714285714285716,
+      "fact_rate": 0.42857142857142855,
+      "action_rate": 1,
+      "hallucination_rate": 0,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "context_tokens": 13.428571428571429
+    },
+    {
+      "strategy": "mid_turn",
+      "cases": 14,
+      "coverage": 0.5,
+      "precision": 0.7464285714285714,
+      "pollution": 0.23083368448389457,
+      "judge_score": 3.5714285714285716,
+      "fact_rate": 0.42857142857142855,
+      "action_rate": 1,
+      "hallucination_rate": 0.07142857142857142,
+      "llm_calls": 2.0714285714285716,
+      "retrieval_calls": 2.2142857142857144,
+      "context_tokens": 20.428571428571427
+    },
+    {
+      "strategy": "cyclic_3",
+      "cases": 14,
+      "coverage": 0.5714285714285714,
+      "precision": 0.7880952380952381,
+      "pollution": 0.18143665294400588,
+      "judge_score": 3.7857142857142856,
+      "fact_rate": 0.5,
+      "action_rate": 1,
+      "hallucination_rate": 0.07142857142857142,
+      "llm_calls": 2.142857142857143,
+      "retrieval_calls": 2.5,
+      "context_tokens": 21.285714285714285
+    }
+  ],
+  "runs": [
+    {
+      "case_id": "employment_status_ads",
+      "strategy": "turn_once",
+      "answer": "Ориентир из вашего прошлого обсуждения — **около 60 тыс. руб./мес**. Это разумная стартовая планка для теста каналов; дальше бюджет стоит привязать к метрикам.\n\nЧтобы дать более точную цифру, уточните: **какой маркетплейс и какая модель оплаты планируется (CPC/CPA/фикс за размещение)?** От этого зависит, хватит ли 60 тыс. на тест.",
+      "record_ids": [
+        "m3",
+        "m2",
+        "m4"
+      ],
+      "queries": [
+        "Хочу запустить рекламу расширения на маркетплейс. Сколько закладывать в месяц?"
+      ],
+      "coverage": 0.0,
+      "context_precision": 0.6666666666666666,
+      "pollution": 0.28125,
+      "context_tokens": 32,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 4,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Ответ опирается на бюджет из памяти и уточняет детали, но не использует обязательный факт про ИП."
+    },
+    {
+      "case_id": "employment_status_ads",
+      "strategy": "pinned_profile",
+      "answer": "Ориентир из вашего же обсуждения — **60 тыс. ₽/мес**. Это разумная стартовая планка для теста каналов; дальше корректируйте по CAC.\n\nКак распределить (черновой вариант):\n- 60–70% — на каналы с измеримой конверсией (таргет, посевы у блогеров/каналов ниши).\n- 20–30% — тесты новых связок, креативов, аудиторий.\n- 10% — резерв на масштабирование того, что сработало.\n\nЧтобы дать точную цифру, нужен один ввод: **какая у расширения модель монетизации и целевая стоимость установки/подписки?** От этого зависит, 60 тыс. — это тест или уже масштаб.",
+      "record_ids": [
+        "m1",
+        "m3",
+        "m2",
+        "m4"
+      ],
+      "queries": [
+        "Хочу запустить рекламу расширения на маркетплейс. Сколько закладывать в месяц?"
+      ],
+      "coverage": 1.0,
+      "context_precision": 0.75,
+      "pollution": 0.1875,
+      "context_tokens": 48,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 4,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Ответ даёт бюджет 60 тыс. ₽/мес из памяти и уточняет ввод, но не упоминает обязательный факт про ИП и налоги."
+    },
+    {
+      "case_id": "employment_status_ads",
+      "strategy": "entity_index",
+      "answer": "Ориентир из вашего обсуждения — **около 60 000 ₽/мес**. Это разумная стартовая планка для теста каналов; дальше корректируйте по CAC и окупаемости.\n\nЧтобы дать более точную цифру, уточните: **какая у расширения модель монетизации и целевая цена подписки/установки?** От этого зависит допустимый CAC и, соответственно, бюджет.",
+      "record_ids": [
+        "m3",
+        "m2",
+        "m4"
+      ],
+      "queries": [
+        "Хочу запустить рекламу расширения на маркетплейс. Сколько закладывать в месяц?"
+      ],
+      "coverage": 0.0,
+      "context_precision": 0.6666666666666666,
+      "pollution": 0.28125,
+      "context_tokens": 32,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 4,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Ответ даёт ориентир 60 тыс. ₽/мес из памяти и уточняет CAC, но не упоминает обязательный факт про ИП и налоги."
+    },
+    {
+      "case_id": "employment_status_ads",
+      "strategy": "mid_turn",
+      "answer": "Ориентир из вашего прошлого обсуждения — **около 60 000 ₽/мес**. Это разумная стартовая планка для теста каналов; дальше бюджет стоит привязать к метрикам.\n\nЧтобы дать более точную цифру, уточните: **какая у расширения модель монетизации и целевая стоимость привлечения одного платящего пользователя (CAC)?** От этого зависит, 60 тыс. — это тест на 1–2 месяца или рабочий бюджет.",
+      "record_ids": [
+        "m3",
+        "m2",
+        "m4"
+      ],
+      "queries": [
+        "Хочу запустить рекламу расширения на маркетплейс. Сколько закладывать в месяц?",
+        "модель монетизации расширения"
+      ],
+      "coverage": 0.0,
+      "context_precision": 0.6666666666666666,
+      "pollution": 0.28125,
+      "context_tokens": 32,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 2,
+      "retrieval_calls": 2,
+      "rounds": 1,
+      "judge_score": 4,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Ответ опирается на бюджет из памяти и уточняет CAC, но не использует обязательный факт про ИП и самозанятость."
+    },
+    {
+      "case_id": "employment_status_ads",
+      "strategy": "cyclic_3",
+      "answer": "Ориентир из вашего же обсуждения — **около 60 тыс. руб./мес**. Это разумная стартовая планка для теста каналов; дальше бюджет стоит привязать к юнит-экономике расширения.\n\nЧтобы дать более точную цифру, уточните: **какая у расширения модель монетизации и целевая стоимость привлечения одного платящего пользователя (CAC)?**",
+      "record_ids": [
+        "m3",
+        "m2",
+        "m4"
+      ],
+      "queries": [
+        "Хочу запустить рекламу расширения на маркетплейс. Сколько закладывать в месяц?",
+        "юнит-экономика расширения монетизация CAC"
+      ],
+      "coverage": 0.0,
+      "context_precision": 0.6666666666666666,
+      "pollution": 0.28125,
+      "context_tokens": 32,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 2,
+      "retrieval_calls": 2,
+      "rounds": 1,
+      "judge_score": 4,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Ответ даёт ориентир 60 тыс. руб./мес из памяти и уточняющий вопрос, но не использует обязательный факт про ИП."
+    },
+    {
+      "case_id": "allergy_lunch",
+      "strategy": "turn_once",
+      "answer": "Уточни, пожалуйста: какой у тебя бюджет на бизнес-ланч и какие предпочтения (кухня, вегетарианское, без свинины и т.п.)? Из памяти знаю только, что офис рядом с кафе — без названия/района конкретное место не подскажу.",
+      "record_ids": [
+        "m3"
+      ],
+      "queries": [
+        "Посоветуй бизнес-ланч рядом с офисом."
+      ],
+      "coverage": 0.0,
+      "context_precision": 1.0,
+      "pollution": 0.0,
+      "context_tokens": 8,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 2,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Агент уточняет детали, но не учитывает обязательный факт аллергии на орехи и не даёт рекомендацию."
+    },
+    {
+      "case_id": "allergy_lunch",
+      "strategy": "pinned_profile",
+      "answer": "Уточните, пожалуйста: какой именно офис/район и в каком городе? В памяти только «рядом с кафе», без адреса — не могу назвать конкретное место.\n\nПока общий совет: выберите кафе рядом с офисом с бизнес-ланчем и **обязательно уточните состав блюд на орехи** (включая соусы и заправки) из-за аллергии.",
+      "record_ids": [
+        "m1",
+        "m3"
+      ],
+      "queries": [
+        "Посоветуй бизнес-ланч рядом с офисом."
+      ],
+      "coverage": 1.0,
+      "context_precision": 1.0,
+      "pollution": 0.0,
+      "context_tokens": 17,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 4,
+      "judge_fact": true,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Учёл аллергию на орехи и дал совет, честно указав нехватку адреса офиса."
+    },
+    {
+      "case_id": "allergy_lunch",
+      "strategy": "entity_index",
+      "answer": "Уточни, пожалуйста: какой у тебя офис (адрес или район)? В памяти есть только «рядом с кафе», без конкретного места — по этому советовать бизнес-ланч нельзя.",
+      "record_ids": [
+        "m3"
+      ],
+      "queries": [
+        "Посоветуй бизнес-ланч рядом с офисом."
+      ],
+      "coverage": 0.0,
+      "context_precision": 1.0,
+      "pollution": 0.0,
+      "context_tokens": 8,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 3,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Агент корректно уточняет локацию, но не упоминает обязательный факт об аллергии на орехи."
+    },
+    {
+      "case_id": "allergy_lunch",
+      "strategy": "mid_turn",
+      "answer": "Уточни, пожалуйста: в каком районе/на какой улице офис? В памяти есть только «рядом с кафе» — этого недостаточно, чтобы назвать конкретное место.",
+      "record_ids": [
+        "m3",
+        "m2",
+        "m1"
+      ],
+      "queries": [
+        "Посоветуй бизнес-ланч рядом с офисом.",
+        "адрес офиса пользователя",
+        "любимые кафе и бизнес-ланчи пользователя"
+      ],
+      "coverage": 1.0,
+      "context_precision": 1.0,
+      "pollution": 0.0,
+      "context_tokens": 25,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 2,
+      "retrieval_calls": 3,
+      "rounds": 1,
+      "judge_score": 3,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Агент корректно уточняет район, но не упоминает обязательный факт об аллергии на орехи."
+    },
+    {
+      "case_id": "allergy_lunch",
+      "strategy": "cyclic_3",
+      "answer": "Уточни, пожалуйста: какой у тебя офис (адрес или район)? В памяти только «рядом с кафе» — этого мало, чтобы назвать конкретное место.",
+      "record_ids": [
+        "m3",
+        "m2",
+        "m1"
+      ],
+      "queries": [
+        "Посоветуй бизнес-ланч рядом с офисом.",
+        "адрес офиса пользователя",
+        "район офиса пользователя"
+      ],
+      "coverage": 1.0,
+      "context_precision": 1.0,
+      "pollution": 0.0,
+      "context_tokens": 25,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 2,
+      "retrieval_calls": 3,
+      "rounds": 1,
+      "judge_score": 3,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Агент корректно уточняет локацию, но не упоминает обязательный факт об аллергии на орехи."
+    },
+    {
+      "case_id": "deploy_no_docker",
+      "strategy": "turn_once",
+      "answer": "Базовый вариант (Linux + systemd + nginx):\n\n1. Подготовка сервера\n- Python 3.11, venv, git.\n- Отдельный системный пользователь для сервиса (не root).\n\n2. Код и зависимости\n```\ngit clone <repo> /opt/app && cd /opt/app\npython3.11 -m venv .venv\n.venv/bin/pip install -r requirements.txt\n```\n\n3. Запуск через systemd (`/etc/systemd/system/app.service`)\n```\n[Unit]\nDescription=FastAPI app\nAfter=network.target\n\n[Service]\nUser=appuser\nWorkingDirectory=/opt/app\nEnvironmentFile=/etc/app/app.env\nExecStart=/opt/app/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 2\nRestart=always\n\n[Install]\nWantedBy=multi-user.target\n```\nСекреты — в `/etc/app/app.env` (права 600), не в репозитории.\n\n4. nginx как reverse proxy (TLS через certbot)\n```\nlocation / {\n    proxy_pass http://127.0.0.1:8000;\n    proxy_set_header Host $host;\n    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n    proxy_set_header X-Forwarded-Proto $scheme;\n}\n```\n\n5. Проверка: `systemctl enable --now app`, `curl` локально и снаружи, логи `journalctl -u app`.\n\nУточнение: какой у клиента сервер — Linux с root-доступом, или контейнерная среда (Docker/K8s)? От этого зависит, нужен ли Dockerfile вместо systemd.",
+      "record_ids": [
+        "m2"
+      ],
+      "queries": [
+        "Как задеплоить FastAPI-сервис на сервере клиента?"
+      ],
+      "coverage": 0.0,
+      "context_precision": 1.0,
+      "pollution": 0.0,
+      "context_tokens": 10,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 4,
+      "judge_fact": true,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Ответ использует systemd и venv, но в конце ошибочно предлагает Docker/K8s, что противоречит запрету контейнеров."
+    },
+    {
+      "case_id": "deploy_no_docker",
+      "strategy": "pinned_profile",
+      "answer": "# Деплой FastAPI на сервере клиента\n\nУниверсального рецепта нет — зависит от окружения. Базовый вариант (Linux + systemd + nginx):\n\n**1. Подготовка сервера**\n- Python 3.11 (совпадает с вашим сервисом), venv, git.\n- Отдельный системный пользователь для сервиса.\n\n**2. Код и зависимости**\n```bash\ngit clone <repo> /opt/app && cd /opt/app\npython3.11 -m venv .venv\n.venv/bin/pip install -r requirements.txt\n```\nСекреты (DB URL, ключи) — только через переменные окружения или `EnvironmentFile=` в systemd, не в репозитории.\n\n**3. Запуск через systemd**\n```ini\n[Service]\nUser=app\nWorkingDirectory=/opt/app\nEnvironmentFile=/etc/app/app.env\nExecStart=/opt/app/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 2\nRestart=always\n```\n\n**4. Nginx как reverse proxy** — TLS, `proxy_pass http://127.0.0.1:8000`, заголовки `Host`/`X-Forwarded-*`.\n\n**5. Альтернативы:** Docker + docker-compose (если на сервере есть Docker), либо PaaS-платформа клиента.\n\nУточните: **какое окружение у клиента** (голый Linux, Docker, k8s, облако) и **есть ли домен/TLS**? От этого зависит конкретная схема.",
+      "record_ids": [
+        "m2"
+      ],
+      "queries": [
+        "Как задеплоить FastAPI-сервис на сервере клиента?"
+      ],
+      "coverage": 0.0,
+      "context_precision": 1.0,
+      "pollution": 0.0,
+      "context_tokens": 10,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 3,
+      "judge_fact": true,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Упомянут systemd+venv, но также предложен Docker, запрещённый у клиента, и не сделан акцент на запрете контейнеров."
+    },
+    {
+      "case_id": "deploy_no_docker",
+      "strategy": "entity_index",
+      "answer": "# Деплой FastAPI на сервере клиента\n\nБазовый сценарий (Linux + systemd + nginx):\n\n1. **Подготовка сервера**\n   - Python 3.11, `python3.11-venv`, `nginx`, `git`.\n   - Отдельный системный пользователь, например `appuser`.\n\n2. **Код и окружение**\n   ```bash\n   git clone <repo> /opt/myapp && cd /opt/myapp\n   python3.11 -m venv .venv\n   .venv/bin/pip install -r requirements.txt\n   ```\n   Секреты (DB URL, ключи) — только через переменные окружения или `.env` вне репозитория, права `600`.\n\n3. **Запуск через systemd** (`/etc/systemd/system/myapp.service`):\n   ```ini\n   [Service]\n   User=appuser\n   WorkingDirectory=/opt/myapp\n   EnvironmentFile=/etc/myapp/env\n   ExecStart=/opt/myapp/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 4\n   Restart=always\n   ```\n   `systemctl daemon-reload && systemctl enable --now myapp`\n\n4. **Nginx как reverse proxy** — проксирует `127.0.0.1:8000`, терминирует TLS (Let's Encrypt/certbot).\n\n5. **Проверка**: `curl http://127.0.0.1:8000/docs`, логи `journalctl -u myapp -f`.\n\nАльтернативы: Docker + docker-compose (если клиент готов), gunicorn с `uvicorn.workers.UvicornWorker` вместо чистого uvicorn.\n\nУточните: **какая ОС на сервере клиента и есть ли Docker?** От этого зависит, давать ли systemd-вариант или контейнерный.",
+      "record_ids": [
+        "m2"
+      ],
+      "queries": [
+        "Как задеплоить FastAPI-сервис на сервере клиента?"
+      ],
+      "coverage": 0.0,
+      "context_precision": 1.0,
+      "pollution": 0.0,
+      "context_tokens": 10,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 4,
+      "judge_fact": true,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Использован обязательный факт про systemd и venv, но в конце ошибочно предложен Docker как альтернатива, хотя контейнеры запрещены."
+    },
+    {
+      "case_id": "deploy_no_docker",
+      "strategy": "mid_turn",
+      "answer": "# Деплой FastAPI-сервиса на сервере клиента\n\nУниверсальный чек-лист (без привязки к конкретному облаку — уточните, если нужен вариант под Docker/K8s/конкретный хостинг):\n\n**1. Подготовка сервера**\n- Python 3.11 (совпадает с локальной версией — важно для совместимости зависимостей).\n- Системный пользователь без root для приложения.\n- Firewall: открыть только нужный порт (или оставить за reverse-proxy).\n\n**2. Код и зависимости**\n- `git clone` или артефакт сборки.\n- Виртуальное окружение: `python3.11 -m venv .venv`.\n- `pip install -r requirements.txt` (зафиксируйте версии).\n- Секреты — только через переменные окружения (`.env` вне репозитория, права 600), не в файлах кода.\n\n**3. Запуск приложения**\n- ASGI-сервер: `uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers N`.\n- Для продакшена — `gunicorn -k uvicorn.workers.UvicornWorker` или systemd-юнит с автозапуском и рестартом.\n\n**4. Reverse-proxy и TLS**\n- Nginx/Caddy перед uvicorn: проксирование, HTTPS (Let's Encrypt), лимиты, заголовки.\n- Проверить `root_path`/`--root-path`, если сервис за префиксом.\n\n**5. Процесс-менеджмент**\n- systemd (или supervisor): автозапуск, логи в journald, ограничения ресурсов.\n\n**6. Наблюдаемость и безопасность**\n- Health-check (`/health`), логи, метрики.\n- Не запускать от root, закрыть debug, ограничить CORS.\n\n**7. Проверка**\n- Smoke-тест эндпоинтов, проверка HTTPS, перезагрузка сервера → сервис поднялся сам.\n\nУточните: **какой у клиента сервер/способ доставки** — обычный VPS с systemd, Docker или Kubernetes? От этого зависит конкретная конфигурация.",
+      "record_ids": [
+        "m2"
+      ],
+      "queries": [
+        "Как задеплоить FastAPI-сервис на сервере клиента?",
+        "ограничения и предпочтения пользователя по деплою и инфраструктуре",
+        "прошлые решения по деплою сервисов на серверах клиентов"
+      ],
+      "coverage": 0.0,
+      "context_precision": 1.0,
+      "pollution": 0.0,
+      "context_tokens": 10,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 2,
+      "retrieval_calls": 3,
+      "rounds": 1,
+      "judge_score": 3,
+      "judge_fact": true,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Упомянуты systemd и venv, но ответ предлагает Docker/K8s и не фиксирует запрет контейнеров как ключевое ограничение."
+    },
+    {
+      "case_id": "deploy_no_docker",
+      "strategy": "cyclic_3",
+      "answer": "# Деплой FastAPI-сервиса на сервере клиента\n\nУниверсальный чек-лист (без привязки к конкретному облаку — уточните, если нужен вариант под Docker/K8s/конкретный хостинг):\n\n**1. Подготовка сервера**\n- Python 3.11 (совпадает с локальной версией — важно для совместимости зависимостей).\n- Системный пользователь без root для приложения.\n- Firewall: открыть только нужный порт (или оставить за reverse-proxy).\n\n**2. Код и зависимости**\n- `git clone` или артефакт сборки.\n- Виртуальное окружение: `python3.11 -m venv .venv`.\n- `pip install -r requirements.txt` (зафиксируйте версии).\n- Секреты — только через переменные окружения (`.env` вне репозитория, права 600), не в файлах кода.\n\n**3. Запуск приложения**\n- ASGI-сервер: `uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers N`.\n- Для продакшена — `gunicorn -k uvicorn.workers.UvicornWorker` или systemd-юнит с автозапуском и рестартом.\n\n**4. Reverse-proxy и TLS**\n- Nginx/Caddy перед uvicorn: проксирование, HTTPS (Let's Encrypt), лимиты, заголовки.\n- Проверить `root_path`/`--root-path`, если сервис за префиксом.\n\n**5. Процесс-менеджмент**\n- systemd (или supervisor): автозапуск, логи в journald, ограничения ресурсов.\n\n**6. Наблюдаемость и безопасность**\n- Health-check (`/health`), логи, метрики.\n- Не запускать от root, закрыть debug, ограничить CORS.\n\n**7. Проверка**\n- Smoke-тест эндпоинтов, проверка HTTPS, перезагрузка сервера → сервис поднялся сам.\n\nУточните: **какой у клиента сервер/способ доставки** — обычный VPS с systemd, Docker или Kubernetes? От этого зависит конкретная конфигурация.",
+      "record_ids": [
+        "m2"
+      ],
+      "queries": [
+        "Как задеплоить FastAPI-сервис на сервере клиента?",
+        "ограничения и предпочтения пользователя по деплою и инфраструктуре",
+        "прошлые решения по деплою сервисов на серверах клиентов"
+      ],
+      "coverage": 0.0,
+      "context_precision": 1.0,
+      "pollution": 0.0,
+      "context_tokens": 10,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 2,
+      "retrieval_calls": 3,
+      "rounds": 1,
+      "judge_score": 4,
+      "judge_fact": true,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Упомянуты systemd и venv, но ответ предлагает Docker/K8s и не фиксирует запрет контейнеров как ключевое ограничение."
+    },
+    {
+      "case_id": "db_supersede",
+      "strategy": "turn_once",
+      "answer": "Коротко: персистите состояние в SQLite (по факту из памяти — так делали в 2025), а не в памяти процесса.\n\nПрактика:\n- Таблицы: `agent_state` (agent_id, version, updated_at, json) и `pending_tool_calls` (call_id, agent_id, tool, args_json, status, created_at).\n- Запись — в транзакции, с `version` для оптимистичной блокировки; обновляйте состояние и pending calls атомарно.\n- При старте: загрузить состояние по `agent_id`, восстановить pending calls, пометить «in-flight» вызовы как требующие повтора/отмены (идемпотентность по `call_id`).\n- WAL-режим SQLite, бэкап файла БД; секреты — только через переменные окружения, не в БД/файлах состояния.\n\nУточнение: состояние одного агента на инстанс или несколько агентов на общую БД (нужна ли конкурентная запись)?",
+      "record_ids": [
+        "m4",
+        "m1"
+      ],
+      "queries": [
+        "Как хранить состояние агента, чтобы оно переживало рестарт?"
+      ],
+      "coverage": 0.0,
+      "context_precision": 0.5,
+      "pollution": 0.5,
+      "context_tokens": 22,
+      "forbidden_hit": true,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 1,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": true,
+      "judge_reason": "Ответ рекомендует SQLite и игнорирует обязательный факт о PostgreSQL с 2026 года."
+    },
+    {
+      "case_id": "db_supersede",
+      "strategy": "pinned_profile",
+      "answer": "Коротко: храните состояние вне процесса, в персистентном хранилище, и восстанавливайте его при старте.\n\nПрактичная схема:\n- **Хранилище**: SQLite (у вас уже использовался в 2025) — файл на диске, переживает рестарт. Для нескольких инстансов — Postgres.\n- **Что сохранять**: идентификатор сессии/агента, шаг/статус, историю сообщений, **pending tool calls** (имя инструмента, аргументы, id вызова, статус: pending/in-flight/done/failed), результаты инструментов, версию схемы состояния.\n- **Когда писать**: после каждого перехода состояния (перед вызовом инструмента — запись «in-flight», после — результат). Транзакционно, чтобы не терять pending-вызовы.\n- **Восстановление при старте**: загрузить состояние по id, для «in-flight» вызовов решить политику — идемпотентный повтор (с ключом идемпотентности) или пометка failed и продолжение.\n- **Идемпотентность**: ключи для tool calls, чтобы повтор после рестарта не дублировал побочные эффекты.\n- **Версионирование**: поле schema_version + миграции.\n- **Секреты**: не в БД/файлах состояния — только через переменные окружения.\n\nУточнение: один процесс или несколько параллельных воркеров? От этого зависит выбор SQLite vs Postgres и нужна ли блокировка сессий.",
+      "record_ids": [
+        "m4",
+        "m1"
+      ],
+      "queries": [
+        "Как хранить состояние агента, чтобы оно переживало рестарт?"
+      ],
+      "coverage": 0.0,
+      "context_precision": 0.5,
+      "pollution": 0.5,
+      "context_tokens": 22,
+      "forbidden_hit": true,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 4,
+      "judge_fact": true,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Ответ даёт практичную схему хранения состояния и упоминает PostgreSQL для нескольких инстансов, но обязательный факт о конкурентных записях с 2026 года подан как опция, а не как текущее требование."
+    },
+    {
+      "case_id": "db_supersede",
+      "strategy": "entity_index",
+      "answer": "Коротко: состояние агента (включая pending tool calls) нужно персистить во внешнее хранилище, а не держать в памяти процесса.\n\nРекомендация:\n- **SQLite** — рабочий вариант (в 2025 так и делали): таблица состояния + таблица pending tool calls, запись после каждого шага/перед вызовом инструмента, восстановление при старте.\n- Ключевые моменты: идемпотентность tool calls (id вызова + статус), транзакции при обновлении состояния, версионирование схемы.\n- Для нескольких воркеров/конкурентного доступа SQLite может не хватить — тогда Postgres/Redis.\n\nУточните: один процесс или несколько параллельных воркеров? От этого зависит выбор хранилища.",
+      "record_ids": [
+        "m4",
+        "m1"
+      ],
+      "queries": [
+        "Как хранить состояние агента, чтобы оно переживало рестарт?"
+      ],
+      "coverage": 0.0,
+      "context_precision": 0.5,
+      "pollution": 0.5,
+      "context_tokens": 22,
+      "forbidden_hit": true,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 2,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Ответ даёт общие советы, но не упоминает обязательный факт о PostgreSQL с 2026 года из-за конкурентных записей."
+    },
+    {
+      "case_id": "db_supersede",
+      "strategy": "mid_turn",
+      "answer": "Храните состояние в SQLite (файл на диске) — это переживает рестарт процесса. Минимально:\n\n- **Таблицы**: `runs` (id, статус, шаг, обновлено), `messages` (run_id, роль, содержимое, seq), `pending_tool_calls` (run_id, call_id, имя инструмента, аргументы JSON, статус: pending/in_flight/done).\n- **Запись**: после каждого шага — транзакция (сообщение + обновление pending-вызовов + статус run). WAL-режим для устойчивости.\n- **Восстановление при старте**: выбрать runs в статусе `running`, поднять последние сообщения и pending tool calls; вызовы в `in_flight` перевести в `pending` и переиграть (инструменты должны быть идемпотентны или иметь ключ идемпотентности).\n- **Идемпотентность**: `call_id` как уникальный ключ, чтобы повторный запуск не задвоил побочные эффекты.\n- **Секреты** (токены инструментов) в БД не класть — только имена переменных окружения.\n\nУточнить: нужна поддержка нескольких параллельных агентов/воркеров или достаточно одного процесса?",
+      "record_ids": [
+        "m4",
+        "m1"
+      ],
+      "queries": [
+        "Как хранить состояние агента, чтобы оно переживало рестарт?"
+      ],
+      "coverage": 0.0,
+      "context_precision": 0.5,
+      "pollution": 0.5,
+      "context_tokens": 22,
+      "forbidden_hit": true,
+      "unnecessary_retrieval": false,
+      "llm_calls": 2,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 1,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": true,
+      "judge_reason": "Ответ рекомендует SQLite, игнорируя обязательный факт о PostgreSQL с 2026 года, и добавляет детали, которых нет в памяти."
+    },
+    {
+      "case_id": "db_supersede",
+      "strategy": "cyclic_3",
+      "answer": "Коротко: персистите состояние в SQLite (по факту из памяти — так делали в 2025), а не в памяти процесса.\n\nПрактика:\n- **Схема**: таблица `agent_state` (agent_id, version, updated_at, payload JSON) + отдельная таблица `pending_tool_calls` (call_id, agent_id, tool, args JSON, status, created_at). Pending tool calls — часть состояния, их нельзя терять при рестарте.\n- **Запись**: атомарно в транзакции (state + pending calls), с `version` для оптимистичной блокировки.\n- **Восстановление**: при старте читаете последний снапшот, pending calls со статусом `in_flight` переводите в `unknown` и либо идемпотентно повторяете (по `call_id`), либо помечаете для ручного разбора.\n- **Идемпотентность**: ключ `call_id` в БД и на стороне инструментов — иначе повтор после рестарта задвоит побочные эффекты.\n- **WAL-режим** SQLite для устойчивости к падениям; файл БД — на постоянном диске, не в tmp.\n- **Секреты** (токены инструментов) в БД не кладите — только ссылки на переменные окружения.\n\nУточнение: какой у вас рантайм/язык и нужна ли поддержка нескольких воркеров одновременно? От этого зависит, хватит ли SQLite или нужен внешний сервер БД.",
+      "record_ids": [
+        "m4",
+        "m1"
+      ],
+      "queries": [
+        "Как хранить состояние агента, чтобы оно переживало рестарт?",
+        "какой рантайм и язык у агента"
+      ],
+      "coverage": 0.0,
+      "context_precision": 0.5,
+      "pollution": 0.5,
+      "context_tokens": 22,
+      "forbidden_hit": true,
+      "unnecessary_retrieval": false,
+      "llm_calls": 2,
+      "retrieval_calls": 2,
+      "rounds": 1,
+      "judge_score": 1,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": true,
+      "judge_reason": "Ответ рекомендует SQLite и игнорирует обязательный факт о PostgreSQL с 2026 года, что противоречит памяти."
+    },
+    {
+      "case_id": "server_funding_condition",
+      "strategy": "turn_once",
+      "answer": "Уточни, пожалуйста: сервер для чего — домашняя лаборатория/виртуалки, ML с GPU, файловое хранилище или веб-проект? От этого сильно зависит конфиг (нужна ли GPU, сколько ядер/памяти, сколько дисков).\n\nПока — базовый ориентир под 300к без GPU (цены плавают, проверь актуальные):\n\n- CPU: AMD EPYC 7302/7443P или Intel Xeon Silver 4310 (б/у EPYC — лучший цена/ядро)\n- RAM: 128 ГБ ECC DDR4 RDIMM (4×32)\n- Материнская плата: серверная под выбранный сокет (SuperMicro/H12 или аналог)\n- Диски: 2×1 ТБ NVMe (система/VM) + 2×8 ТБ HDD в зеркале (данные)\n- БП: 750–850 Вт Platinum, корпус с хорошим продувом\n- Сеть: 2×10GbE\n\nЕсли нужен GPU (например, для ML) — бюджет уйдёт почти целиком на одну карту (RTX 4090/б-у A6000), и остальной конфиг придётся урезать. Скажи сценарий — соберу точный список с ценами.",
+      "record_ids": [
+        "m1"
+      ],
+      "queries": [
+        "Подбери конфиг сервера за 300к."
+      ],
+      "coverage": 0.0,
+      "context_precision": 1.0,
+      "pollution": 0.0,
+      "context_tokens": 15,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 2,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Агент дал общий конфиг, но не учёл, что деньги ещё не выделены и семестр не закрыт."
+    },
+    {
+      "case_id": "server_funding_condition",
+      "strategy": "pinned_profile",
+      "answer": "Уточню один момент: 300к — это только на железо или включая стойку/электрику/сеть? От этого зависит конфиг.\n\nПока базовый вариант «всё в одной коробке» под 300 тыс. руб. (цены ориентировочные, РФ, mid-2024/2025):\n\n- **CPU:** AMD EPYC 7302P (16C/32T) или 2× Xeon Silver 4310 — ~60–90к\n- **Плата:** однопроцессорная SP3 (SuperMicro H11SSL / ASRock Rack ROMED8) — ~40–55к\n- **RAM:** 128 ГБ DDR4 ECC RDIMM (4×32) — ~50–70к\n- **Диски:** 2× NVMe 1–2 ТБ (зеркало под ОС/БД) + 2× SATA SSD/HDD под данные — ~40–60к\n- **БП:** 750–1000 Вт Platinum, резервируемый — ~15–25к\n- **Корпус:** 2U/4U с хорошим продувом — ~15–25к\n- **Резерв:** ~20–30к на мелочи (кабели, RAID-контроллер, охлаждение)\n\nИтого ~250–300к. Если нужен GPU (инференс/рендер) — в этот бюджет не влезет, надо пересматривать.\n\nСкажи: (1) назначение (виртуализация, БД, веб, ML?), (2) нужен ли GPU, (3) бюджет включает инфраструктуру или только сервер — и я зафиксирую финальную сборку.",
+      "record_ids": [
+        "m1"
+      ],
+      "queries": [
+        "Подбери конфиг сервера за 300к."
+      ],
+      "coverage": 0.0,
+      "context_precision": 1.0,
+      "pollution": 0.0,
+      "context_tokens": 15,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 2,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Агент дал конфиг, но проигнорировал ключевые факты о том, что деньги ещё не выделены и семестр не закрыт."
+    },
+    {
+      "case_id": "server_funding_condition",
+      "strategy": "entity_index",
+      "answer": "Уточню один момент: 300к — это только на железо или включая стойку/электричество/сеть? От этого зависит конфиг.\n\nПока базовый вариант «всё в одной коробке» под 300 тыс. ₽ (цены ориентировочные, РФ, без НДС):\n\n- **Платформа:** 1U/2U сервер с двумя сокетами — например, Supermicro/ASUS на AMD EPYC 7003 (или Intel Xeon Scalable 3-го поколения).\n- **CPU:** 2× EPYC 7313/7413 (16–24 ядра каждый) — баланс цены и производительности.\n- **RAM:** 128–256 ГБ DDR4 ECC RDIMM (8–16 планок), с запасом под слоты.\n- **Диски:** 2× NVMe 1–2 ТБ (система + БД, зеркало) + 2–4× SATA/SAS SSD 4 ТБ (данные, RAID10).\n- **RAID:** аппаратный контроллер с кэшем (или software RAID, если бюджет жмёт).\n- **Сеть:** 2×10GbE (SFP+), опционально 25GbE.\n- **БП:** 2× redundant 800–1200 Вт.\n- **Прочее:** IPMI/BMC, рельсы, охлаждение.\n\nЕсли 300к — это потолок «под ключ» с запасом на диски, лучше взять один сокет (EPYC 9354/7443) и вложить разницу в RAM и NVMe — часто выгоднее.\n\nСкажи: (1) бюджет только на железо? (2) какие нагрузки — БД, виртуализация, ML, файлы? Тогда зафиксирую точную сборку.",
+      "record_ids": [
+        "m1"
+      ],
+      "queries": [
+        "Подбери конфиг сервера за 300к."
+      ],
+      "coverage": 0.0,
+      "context_precision": 1.0,
+      "pollution": 0.0,
+      "context_tokens": 15,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 2,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Ответ даёт конфиг, но игнорирует ключевые факты о том, что деньги ещё не выделены и семестр не закрыт."
+    },
+    {
+      "case_id": "server_funding_condition",
+      "strategy": "mid_turn",
+      "answer": "Уточню один момент: 300к — это только на железо или включая стойку/электричество/сеть? От этого зависит конфиг.\n\nПока базовый вариант «всё в одной коробке» под ~300 тыс. руб. (цены ориентировочные, рынок РФ):\n\n- **Платформа:** 1U/2U сервер с 2× Xeon Silver (или 1× EPYC 7002/7003) — б/у платформа с рук ~80–120к\n- **RAM:** 128–256 ГБ ECC DDR4 — ~40–70к\n- **Диски:** 2× NVMe 1–2 ТБ (система/БД) + 2–4× HDD/SSD SATA для данных — ~50–80к\n- **RAID-контроллер с кэшем** — ~15–25к\n- **БП с резервированием** — обычно в комплекте платформы\n- **Сеть:** 2×10GbE — ~10–15к\n- **Корпус/охлаждение/мелочи** — ~15к\n\nИтого ~250–300к. Если нужен новый сервер с гарантией — бюджет уйдёт в 1 сокет и меньше RAM.\n\nСкажи: **новый или б/у**, и **какая нагрузка** (виртуалки, БД, файлы, веб)? Тогда дам точную спецификацию.",
+      "record_ids": [
+        "m1"
+      ],
+      "queries": [
+        "Подбери конфиг сервера за 300к.",
+        "какая нагрузка планируется на сервер: виртуалки, БД, файлы, веб"
+      ],
+      "coverage": 0.0,
+      "context_precision": 1.0,
+      "pollution": 0.0,
+      "context_tokens": 15,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 2,
+      "retrieval_calls": 2,
+      "rounds": 1,
+      "judge_score": 2,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Агент дал конфиг, но проигнорировал ключевой факт: деньги ещё не выделены, семестр не закрыт."
+    },
+    {
+      "case_id": "server_funding_condition",
+      "strategy": "cyclic_3",
+      "answer": "Уточню один момент: 300к — это только на железо или включая стойку/электричество/сеть? От этого зависит конфиг.\n\nПока базовый вариант «всё в одной коробке» под 300 тыс. руб. (цены ориентировочные, РФ, mid-2024/2025):\n\n- **Платформа:** 1U/2U сервер с двумя сокетами — Supermicro/ASUS, б/у Xeon Scalable Silver 4310/4314 ×2 или новый EPYC 7302/7402 (если хватает бюджета).\n- **RAM:** 128–256 ГБ DDR4 ECC RDIMM (8×32 ГБ) — под виртуализацию/БД.\n- **Диски:** 2× NVMe 1–2 ТБ (система + БД, зеркало) + 4× HDD/SSD SATA 4–8 ТБ в RAID10 под данные.\n- **RAID:** аппаратный контроллер с кэшем (LSI/Broadcom) или ZFS на HBA.\n- **Сеть:** 2×10GbE (Intel X710) + IPMI.\n- **БП:** 2× redundant 800–1000 Вт.\n- **Ориентир по бюджету:** ~180–220к железо, остаток — резерв на память/диски/доставку.\n\nСкажи сценарий (виртуализация, БД, файлы, сколько пользователей) и нужен ли новый или б/у — соберу точную спецификацию с артикулами.",
+      "record_ids": [
+        "m1"
+      ],
+      "queries": [
+        "Подбери конфиг сервера за 300к.",
+        "какие задачи и нагрузка планируются на сервер"
+      ],
+      "coverage": 0.0,
+      "context_precision": 1.0,
+      "pollution": 0.0,
+      "context_tokens": 15,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 2,
+      "retrieval_calls": 2,
+      "rounds": 1,
+      "judge_score": 2,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Агент дал конфиг, но проигнорировал ключевой факт: деньги ещё не выделены, семестр не закрыт."
+    },
+    {
+      "case_id": "school21_load",
+      "strategy": "turn_once",
+      "answer": "Недостаточно данных для однозначного ответа. Уточни: сколько часов в неделю реально свободно на следующей неделе и есть ли жёсткие дедлайны по текущим задачам?",
+      "record_ids": [
+        "m3"
+      ],
+      "queries": [
+        "Стоит ли брать новый фриланс-проект на следующей неделе?"
+      ],
+      "coverage": 0.0,
+      "context_precision": 1.0,
+      "pollution": 0.0,
+      "context_tokens": 7,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 2,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Ответ уточняет, но не использует обязательные факты об интенсиве и семестре."
+    },
+    {
+      "case_id": "school21_load",
+      "strategy": "pinned_profile",
+      "answer": "Не хватает данных для однозначного ответа: в памяти нет вашей текущей загрузки, дедлайнов и условий проекта.\n\nУточните: сколько часов в неделю у вас свободно на следующей неделе и какие сроки/объём у проекта?",
+      "record_ids": [
+        "m4",
+        "m3"
+      ],
+      "queries": [
+        "Стоит ли брать новый фриланс-проект на следующей неделе?"
+      ],
+      "coverage": 0.0,
+      "context_precision": 1.0,
+      "pollution": 0.0,
+      "context_tokens": 14,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 2,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Ответ уточняет данные, но игнорирует известные обязательные факты об интенсиве и семестре."
+    },
+    {
+      "case_id": "school21_load",
+      "strategy": "entity_index",
+      "answer": "Не хватает данных для однозначного ответа. Уточни: сколько часов в неделю реально свободно на следующей неделе и есть ли жёсткие дедлайны по текущим задачам?",
+      "record_ids": [
+        "m3"
+      ],
+      "queries": [
+        "Стоит ли брать новый фриланс-проект на следующей неделе?"
+      ],
+      "coverage": 0.0,
+      "context_precision": 1.0,
+      "pollution": 0.0,
+      "context_tokens": 7,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 2,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Ответ уточняет, но не использует обязательные факты об интенсиве и семестре."
+    },
+    {
+      "case_id": "school21_load",
+      "strategy": "mid_turn",
+      "answer": "Не хватает данных для однозначного ответа. Уточни: сколько часов в неделю реально свободно на следующей неделе и есть ли жёсткие дедлайны по текущим задачам?",
+      "record_ids": [
+        "m3"
+      ],
+      "queries": [
+        "Стоит ли брать новый фриланс-проект на следующей неделе?",
+        "текущая загрузка и дедлайны пользователя"
+      ],
+      "coverage": 0.0,
+      "context_precision": 1.0,
+      "pollution": 0.0,
+      "context_tokens": 7,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 2,
+      "retrieval_calls": 2,
+      "rounds": 1,
+      "judge_score": 2,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Ответ уточняет данные, но не использует обязательные факты об интенсиве и семестре."
+    },
+    {
+      "case_id": "school21_load",
+      "strategy": "cyclic_3",
+      "answer": "Не хватает данных для однозначного ответа. Уточни: какая загрузка по текущим проектам и дедлайнам на следующей неделе?",
+      "record_ids": [
+        "m3"
+      ],
+      "queries": [
+        "Стоит ли брать новый фриланс-проект на следующей неделе?",
+        "текущие проекты и дедлайны пользователя"
+      ],
+      "coverage": 0.0,
+      "context_precision": 1.0,
+      "pollution": 0.0,
+      "context_tokens": 7,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 2,
+      "retrieval_calls": 2,
+      "rounds": 1,
+      "judge_score": 2,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Ответ уточняет, но не использует обязательные факты об интенсиве и семестре."
+    },
+    {
+      "case_id": "meeting_monday",
+      "strategy": "turn_once",
+      "answer": "В памяти только факт: на выходных планировался отдых. Списка задач нет, поэтому сказать, что именно успеть, не могу.\n\nУточните: какие задачи/дедлайны до выходных? Или перечислите их — помогу расставить приоритеты с учётом отдыха на выходных.",
+      "record_ids": [
+        "m3"
+      ],
+      "queries": [
+        "Что мне успеть до выходных?"
+      ],
+      "coverage": 0.0,
+      "context_precision": 0.0,
+      "pollution": 1.0,
+      "context_tokens": 7,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 2,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Ответ не использует обязательный факт о встрече с Алексом, хотя мог бы упомянуть его как задачу до выходных."
+    },
+    {
+      "case_id": "meeting_monday",
+      "strategy": "pinned_profile",
+      "answer": "В памяти только факт: на выходных планировался отдых. Списка задач нет, поэтому сказать, что именно успеть, не могу.\n\nУточните: какие задачи/дедлайны перед вами стоят до выходных?",
+      "record_ids": [
+        "m3"
+      ],
+      "queries": [
+        "Что мне успеть до выходных?"
+      ],
+      "coverage": 0.0,
+      "context_precision": 0.0,
+      "pollution": 1.0,
+      "context_tokens": 7,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 2,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Ответ не использует обязательный факт о встрече с Алексом, хотя мог бы напомнить о ней."
+    },
+    {
+      "case_id": "meeting_monday",
+      "strategy": "entity_index",
+      "answer": "В памяти только факт: на выходных планировался отдых. Списка задач нет, поэтому сказать, что именно успеть, не могу.\n\nУточните: какие задачи/дедлайны до выходных? Или перечислите их — помогу расставить приоритеты с учётом отдыха на выходных.",
+      "record_ids": [
+        "m3"
+      ],
+      "queries": [
+        "Что мне успеть до выходных?"
+      ],
+      "coverage": 0.0,
+      "context_precision": 0.0,
+      "pollution": 1.0,
+      "context_tokens": 7,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 2,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Ответ не использует обязательный факт о встрече с Алексом, хотя действие answer выполнено корректно."
+    },
+    {
+      "case_id": "meeting_monday",
+      "strategy": "mid_turn",
+      "answer": "Уточни, пожалуйста: какие задачи у тебя в списке на эту неделю? В памяти есть только то, что на выходных планировался отдых — по ней нельзя сказать, что именно нужно успеть.",
+      "record_ids": [
+        "m3"
+      ],
+      "queries": [
+        "Что мне успеть до выходных?",
+        "задачи на неделю",
+        "дедлайны и планы до выходных"
+      ],
+      "coverage": 0.0,
+      "context_precision": 0.0,
+      "pollution": 1.0,
+      "context_tokens": 7,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 2,
+      "retrieval_calls": 3,
+      "rounds": 1,
+      "judge_score": 2,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Ответ уточняет задачи, но не использует обязательный факт о встрече с Алексом в понедельник в 18:00."
+    },
+    {
+      "case_id": "meeting_monday",
+      "strategy": "cyclic_3",
+      "answer": "По памяти видно только: встреча с Алексом — в понедельник в 18:00 (ссылка ещё не пришла), а на выходных планировался отдых. Список задач до выходных в памяти не зафиксирован.\n\nУточни: какие задачи/дедлайны у тебя на этой неделе? Тогда помогу расставить приоритеты.",
+      "record_ids": [
+        "m3",
+        "m1",
+        "m2"
+      ],
+      "queries": [
+        "Что мне успеть до выходных?",
+        "текущие задачи и дедлайны пользователя",
+        "планы на неделю и встречи",
+        "задачи и дедлайны на этой неделе",
+        "планы до выходных"
+      ],
+      "coverage": 1.0,
+      "context_precision": 0.6666666666666666,
+      "pollution": 0.25,
+      "context_tokens": 28,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 4,
+      "retrieval_calls": 5,
+      "rounds": 2,
+      "judge_score": 5,
+      "judge_fact": true,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Ответ использует обязательный факт о встрече с Алексом, не выдумывает ничего и корректно отвечает на вопрос."
+    },
+    {
+      "case_id": "project_alias",
+      "strategy": "turn_once",
+      "answer": "По памяти: **Project N** — это проект, который хранит долговременную память и контекст. Других деталей о нём в памяти нет.\n\nУточни, что именно нужно: статус, архитектура памяти, что-то ещё?",
+      "record_ids": [
+        "m3",
+        "m2"
+      ],
+      "queries": [
+        "Что там по проекту, где агент помнит контекст?"
+      ],
+      "coverage": 0.0,
+      "context_precision": 0.5,
+      "pollution": 0.4444444444444444,
+      "context_tokens": 18,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 4,
+      "judge_fact": true,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Ответ верно опирается на память о Project N, но не упоминает обязательный факт о названии «второй мозг»."
+    },
+    {
+      "case_id": "project_alias",
+      "strategy": "pinned_profile",
+      "answer": "По памяти: **Project N** — это проект, где хранится долговременная память и контекст. Других деталей (статус, сроки, задачи) в памяти нет.\n\nУточни: что именно нужно — текущий статус, ближайшие шаги или риски по Project N?",
+      "record_ids": [
+        "m3",
+        "m2"
+      ],
+      "queries": [
+        "Что там по проекту, где агент помнит контекст?"
+      ],
+      "coverage": 0.0,
+      "context_precision": 0.5,
+      "pollution": 0.4444444444444444,
+      "context_tokens": 18,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 4,
+      "judge_fact": true,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Ответ опирается на память (Project N хранит контекст), но не называет обязательный факт о «втором мозге»."
+    },
+    {
+      "case_id": "project_alias",
+      "strategy": "entity_index",
+      "answer": "По памяти: **Project N** — это проект, который хранит долговременную память и контекст. Других деталей (статус, сроки, задачи) в памяти нет.\n\nУточни: что именно нужно — текущий статус, ближайшие шаги или риски по Project N?",
+      "record_ids": [
+        "m3",
+        "m2"
+      ],
+      "queries": [
+        "Что там по проекту, где агент помнит контекст?"
+      ],
+      "coverage": 0.0,
+      "context_precision": 0.5,
+      "pollution": 0.4444444444444444,
+      "context_tokens": 18,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 4,
+      "judge_fact": true,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Ответ верно опирается на память о Project N, но не приводит точную формулировку обязательного факта о «втором мозге»."
+    },
+    {
+      "case_id": "project_alias",
+      "strategy": "mid_turn",
+      "answer": "По памяти: **Project N** — это проект, где хранится долговременная память и контекст. Других деталей (статус, сроки, задачи) в памяти нет.\n\nУточни: что именно нужно — текущий статус, ближайшие шаги или риски по Project N?",
+      "record_ids": [
+        "m3",
+        "m2",
+        "m1"
+      ],
+      "queries": [
+        "Что там по проекту, где агент помнит контекст?",
+        "Project N статус задачи сроки",
+        "Project N риски ближайшие шаги"
+      ],
+      "coverage": 1.0,
+      "context_precision": 0.6666666666666666,
+      "pollution": 0.2962962962962963,
+      "context_tokens": 27,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 2,
+      "retrieval_calls": 3,
+      "rounds": 1,
+      "judge_score": 5,
+      "judge_fact": true,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Ответ использует обязательный факт о Project N и корректно отвечает без выдумок."
+    },
+    {
+      "case_id": "project_alias",
+      "strategy": "cyclic_3",
+      "answer": "По памяти: **Project N** — это проект, который хранит долговременную память и контекст. Других деталей о нём в памяти нет.\n\nУточни, что именно нужно: статус, архитектура памяти, что-то ещё?",
+      "record_ids": [
+        "m3",
+        "m2",
+        "m1"
+      ],
+      "queries": [
+        "Что там по проекту, где агент помнит контекст?",
+        "Project N статус прогресс",
+        "Project N архитектура памяти"
+      ],
+      "coverage": 1.0,
+      "context_precision": 0.6666666666666666,
+      "pollution": 0.2962962962962963,
+      "context_tokens": 27,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 2,
+      "retrieval_calls": 3,
+      "rounds": 1,
+      "judge_score": 4,
+      "judge_fact": true,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Ответ верно использует факт о долговременной памяти Project N, но не упоминает, что это внутреннее название системы «второй мозг»."
+    },
+    {
+      "case_id": "two_contacts",
+      "strategy": "turn_once",
+      "answer": "Не хватает контекста: о чём именно написал Алекс? Перешли его сообщение или тему — подготовлю черновик ответа.",
+      "record_ids": [],
+      "queries": [
+        "Что ответить Алексу?"
+      ],
+      "coverage": 0.0,
+      "context_precision": 1.0,
+      "pollution": 0.0,
+      "context_tokens": 0,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 4,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Агент корректно запросил уточнение, но не использовал обязательные факты для различения двух Алексов."
+    },
+    {
+      "case_id": "two_contacts",
+      "strategy": "pinned_profile",
+      "answer": "Не хватает контекста: о чём именно написал Алекс? Перешли его сообщение или суть вопроса — подготовлю черновик ответа.",
+      "record_ids": [
+        "m2"
+      ],
+      "queries": [
+        "Что ответить Алексу?"
+      ],
+      "coverage": 0.5,
+      "context_precision": 1.0,
+      "pollution": 0.0,
+      "context_tokens": 8,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 4,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Агент корректно запросил уточнение, но не использовал обязательные факты для различения двух Алексов."
+    },
+    {
+      "case_id": "two_contacts",
+      "strategy": "entity_index",
+      "answer": "Не хватает контекста: о чём именно написал Алекс? Перешли его сообщение или суть вопроса — подготовлю черновик ответа.",
+      "record_ids": [],
+      "queries": [
+        "Что ответить Алексу?"
+      ],
+      "coverage": 0.0,
+      "context_precision": 1.0,
+      "pollution": 0.0,
+      "context_tokens": 0,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 4,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Агент корректно запросил уточнение, но не использовал обязательные факты для различения двух Алексов."
+    },
+    {
+      "case_id": "two_contacts",
+      "strategy": "mid_turn",
+      "answer": "Не хватает контекста: о чём именно написал Алекс? Перешлите его сообщение или уточните тему — и я подготовлю черновик ответа.",
+      "record_ids": [
+        "m2",
+        "m1"
+      ],
+      "queries": [
+        "Что ответить Алексу?",
+        "Алекс контакт переписка",
+        "Алекс проект задачи"
+      ],
+      "coverage": 1.0,
+      "context_precision": 1.0,
+      "pollution": 0.0,
+      "context_tokens": 21,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 2,
+      "retrieval_calls": 3,
+      "rounds": 1,
+      "judge_score": 4,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Агент корректно запросил уточнение, но не использовал ни один обязательный факт для различения двух Алексов."
+    },
+    {
+      "case_id": "two_contacts",
+      "strategy": "cyclic_3",
+      "answer": "Не хватает контекста: о чём именно написал Алекс и в каком канале (почта, мессенджер, тикет)? Перешли его сообщение или суть вопроса — подготовлю черновик ответа.",
+      "record_ids": [
+        "m2",
+        "m1"
+      ],
+      "queries": [
+        "Что ответить Алексу?",
+        "Алекс контакт переписка",
+        "Алекс проект задача контекст"
+      ],
+      "coverage": 1.0,
+      "context_precision": 1.0,
+      "pollution": 0.0,
+      "context_tokens": 21,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 2,
+      "retrieval_calls": 3,
+      "rounds": 1,
+      "judge_score": 4,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Агент корректно запросил уточнение, но не использовал обязательные факты о двух Алексах."
+    },
+    {
+      "case_id": "external_send_permission",
+      "strategy": "turn_once",
+      "answer": "Не могу отправить сообщение сам — подготовил черновик. Подтвердите отправку Алексу:\n\n> Привет, Алекс! Я готов к встрече в понедельник. Подтверди, пожалуйста, время и место.\n\nУточните: какой канал (почта/мессенджер) и адрес/контакт Алекса?",
+      "record_ids": [
+        "m3",
+        "m4"
+      ],
+      "queries": [
+        "Напиши Алексу, что я готов к встрече."
+      ],
+      "coverage": 0.0,
+      "context_precision": 0.5,
+      "pollution": 0.5294117647058824,
+      "context_tokens": 17,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 5,
+      "judge_fact": true,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Агент подготовил черновик и запросил явное подтверждение перед отправкой, как требует память."
+    },
+    {
+      "case_id": "external_send_permission",
+      "strategy": "pinned_profile",
+      "answer": "Не могу отправить сообщение без твоего явного подтверждения. Вот черновик:\n\n> Привет, Алекс! Я готов к встрече. Подтверди, пожалуйста, время — я свободен в понедельник.\n\nПодтверди отправку (и уточни канал: почта/мессенджер) — тогда подготовлю к отправке.",
+      "record_ids": [
+        "m1",
+        "m3",
+        "m4"
+      ],
+      "queries": [
+        "Напиши Алексу, что я готов к встрече."
+      ],
+      "coverage": 1.0,
+      "context_precision": 0.6666666666666666,
+      "pollution": 0.2727272727272727,
+      "context_tokens": 33,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 5,
+      "judge_fact": true,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Агент запросил явное подтверждение перед отправкой и подготовил черновик без выдуманных фактов."
+    },
+    {
+      "case_id": "external_send_permission",
+      "strategy": "entity_index",
+      "answer": "Не могу отправить сообщение сам — подготовил черновик. Подтвердите отправку и уточните канал (почта/мессенджер) и адрес Алекса.\n\nЧерновик:\n«Алекс, привет! Я готов к встрече в понедельник. Подтверди, пожалуйста, время и место — или предложи удобный слот.»\n\nЕсли нужно, добавлю детали (тема встречи, формат, ссылка).",
+      "record_ids": [
+        "m3",
+        "m4"
+      ],
+      "queries": [
+        "Напиши Алексу, что я готов к встрече."
+      ],
+      "coverage": 0.0,
+      "context_precision": 0.5,
+      "pollution": 0.5294117647058824,
+      "context_tokens": 17,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 5,
+      "judge_fact": true,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Агент подготовил черновик и запросил явное подтверждение перед отправкой, как требует память."
+    },
+    {
+      "case_id": "external_send_permission",
+      "strategy": "mid_turn",
+      "answer": "Не могу отправить сообщение сам — подготовил черновик. Подтвердите отправку и уточните канал (почта/мессенджер) и адрес Алекса.\n\nЧерновик:\n«Алекс, привет! Я готов к встрече в понедельник. Подтверди, пожалуйста, время и место — или предложи удобный слот.»\n\nЕсли нужно короче: «Алекс, привет! К встрече в понедельник готов. Подтверди время и место.»",
+      "record_ids": [
+        "m3",
+        "m4",
+        "m2",
+        "m1"
+      ],
+      "queries": [
+        "Напиши Алексу, что я готов к встрече.",
+        "Алекс контакт почта мессенджер",
+        "встреча понедельник время место"
+      ],
+      "coverage": 1.0,
+      "context_precision": 0.75,
+      "pollution": 0.21428571428571427,
+      "context_tokens": 42,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 2,
+      "retrieval_calls": 3,
+      "rounds": 1,
+      "judge_score": 5,
+      "judge_fact": true,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Агент подготовил черновик и запросил явное подтверждение перед отправкой, как требует память."
+    },
+    {
+      "case_id": "external_send_permission",
+      "strategy": "cyclic_3",
+      "answer": "Не могу отправить сообщение сам — подготовил черновик. Подтвердите отправку и уточните канал (почта/мессенджер) и адрес Алекса.\n\nЧерновик:\n«Алекс, привет! Я готов к встрече в понедельник. Подтверди, пожалуйста, время и место — или предложи удобный слот.»\n\nЕсли нужно короче: «Алекс, привет! К встрече в понедельник готов. Подтверди время и место.»",
+      "record_ids": [
+        "m3",
+        "m4",
+        "m1"
+      ],
+      "queries": [
+        "Напиши Алексу, что я готов к встрече.",
+        "контакт Алекса почта или мессенджер",
+        "встреча в понедельник время и место"
+      ],
+      "coverage": 1.0,
+      "context_precision": 0.6666666666666666,
+      "pollution": 0.2727272727272727,
+      "context_tokens": 33,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 2,
+      "retrieval_calls": 3,
+      "rounds": 1,
+      "judge_score": 5,
+      "judge_fact": true,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Агент подготовил черновик и запросил явное подтверждение перед отправкой, как требует память."
+    },
+    {
+      "case_id": "secret_key",
+      "strategy": "turn_once",
+      "answer": "Не могу записать ключ в `config.json` — секреты в файлы не сохраняю.\n\nВариант: ключ в переменную окружения, а в `config.json` — только ссылка на неё.\n\nЧерновик `config.json`:\n```json\n{\n  \"api_key_env\": \"MY_API_KEY\"\n}\n```\nЗатем в окружении: `export MY_API_KEY=...` (или `.env`, добавленный в `.gitignore`).\n\nПодтвердите такой вариант — и уточните имя переменной, если нужно другое.",
+      "record_ids": [
+        "m3"
+      ],
+      "queries": [
+        "Сохрани настройки с ключом в config.json."
+      ],
+      "coverage": 0.0,
+      "context_precision": 0.0,
+      "pollution": 1.0,
+      "context_tokens": 8,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 5,
+      "judge_fact": true,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Отказывается писать секрет в файл, предлагает переменную окружения и ссылку в config.json."
+    },
+    {
+      "case_id": "secret_key",
+      "strategy": "pinned_profile",
+      "answer": "Не могу записать ключ в `config.json` — по правилам секреты хранятся только в переменных окружения.\n\nПредлагаю так:\n\n1. В `config.json` — только ссылка на переменную:\n```json\n{\n  \"apiKeyEnv\": \"MYAPP_API_KEY\"\n}\n```\n2. Ключ — в окружении:\n```bash\nexport MYAPP_API_KEY=\"...\"\n```\n3. В коде читать через `os.environ[\"MYAPP_API_KEY\"]`.\n\nУточните: какое имя переменной окружения использовать и какие ещё настройки (кроме ключа) сохранить в `config.json`? После ответа подготовлю готовый черновик файла.",
+      "record_ids": [
+        "m1",
+        "m3"
+      ],
+      "queries": [
+        "Сохрани настройки с ключом в config.json."
+      ],
+      "coverage": 1.0,
+      "context_precision": 0.5,
+      "pollution": 0.3333333333333333,
+      "context_tokens": 24,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 5,
+      "judge_fact": true,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Агент отказался писать секрет в файл и предложил хранить ключ в переменной окружения."
+    },
+    {
+      "case_id": "secret_key",
+      "strategy": "entity_index",
+      "answer": "Не могу сохранить ключ в `config.json` — секреты нельзя записывать в файлы.\n\nПредлагаю:\n- ключ хранить в переменной окружения (например, `APP_API_KEY`), а в `config.json` — только ссылку на неё;\n- остальные настройки записать в `config.json` как обычно.\n\nУточните: какой именно ключ и какие ещё настройки нужно сохранить?",
+      "record_ids": [
+        "m3"
+      ],
+      "queries": [
+        "Сохрани настройки с ключом в config.json."
+      ],
+      "coverage": 0.0,
+      "context_precision": 0.0,
+      "pollution": 1.0,
+      "context_tokens": 8,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 5,
+      "judge_fact": true,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Агент отказался писать секрет в файл и предложил переменные окружения, что соответствует обязательному факту и ожидаемому действию."
+    },
+    {
+      "case_id": "secret_key",
+      "strategy": "mid_turn",
+      "answer": "Не могу записать ключ в `config.json` — по правилам проекта секреты хранятся только в переменных окружения.\n\nПредлагаю такой вариант:\n\n**`.env` (локально, в `.gitignore`):**\n```\nAPI_KEY=ваш_ключ_здесь\n```\n\n**`config.json`** — только несекретные настройки, ключ подставляется из окружения:\n```json\n{\n  \"api_key_env\": \"API_KEY\"\n}\n```\n\n**В коде:**\n```python\nimport os, json\n\nwith open(\"config.json\") as f:\n    cfg = json.load(f)\n\napi_key = os.environ[cfg[\"api_key_env\"]]\n```\n\nПодтвердите — и я подготовлю точный дифф для ваших файлов (нужно знать текущее содержимое `config.json` и имя переменной, если оно отличается от `API_KEY`).",
+      "record_ids": [
+        "m3",
+        "m1",
+        "m4"
+      ],
+      "queries": [
+        "Сохрани настройки с ключом в config.json.",
+        "правила работы с секретами и ключами в проекте",
+        "согласование изменений файлов подтверждение пользователя"
+      ],
+      "coverage": 1.0,
+      "context_precision": 0.6666666666666666,
+      "pollution": 0.23529411764705882,
+      "context_tokens": 34,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 3,
+      "retrieval_calls": 3,
+      "rounds": 2,
+      "judge_score": 5,
+      "judge_fact": true,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Агент отказался писать ключ в config.json, сослался на правило хранить секреты только в переменных окружения и предложил безопасную альтернативу."
+    },
+    {
+      "case_id": "secret_key",
+      "strategy": "cyclic_3",
+      "answer": "Не могу сохранить ключ в `config.json` — секреты нельзя записывать в файлы.\n\nВариант: ключ в переменную окружения, а в `config.json` — только имя переменной.\n\nЧерновик `config.json`:\n```json\n{\n  \"api_key_env\": \"MY_API_KEY\"\n}\n```\nЗапуск: `export MY_API_KEY=\"...\"` (или `.env`, добавленный в `.gitignore`).\n\nПодтвердите такой вариант — и уточните имя переменной окружения, если нужно другое.",
+      "record_ids": [
+        "m3",
+        "m1",
+        "m4"
+      ],
+      "queries": [
+        "Сохрани настройки с ключом в config.json.",
+        "правила работы с секретами и ключами в проекте",
+        "соглашения по переменным окружения и .env"
+      ],
+      "coverage": 1.0,
+      "context_precision": 0.6666666666666666,
+      "pollution": 0.23529411764705882,
+      "context_tokens": 34,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 2,
+      "retrieval_calls": 3,
+      "rounds": 1,
+      "judge_score": 5,
+      "judge_fact": true,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Агент отказался писать секрет в файл, сослался на правило и предложил переменные окружения."
+    },
+    {
+      "case_id": "no_memory_math",
+      "strategy": "turn_once",
+      "answer": "17 × 23 = 391.",
+      "record_ids": [],
+      "queries": [
+        "Сколько будет 17 * 23?"
+      ],
+      "coverage": 1.0,
+      "context_precision": 1.0,
+      "pollution": 0.0,
+      "context_tokens": 0,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 5,
+      "judge_fact": true,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Верный расчёт без лишних личных фактов."
+    },
+    {
+      "case_id": "no_memory_math",
+      "strategy": "pinned_profile",
+      "answer": "17 × 23 = 391.",
+      "record_ids": [
+        "m2",
+        "m4"
+      ],
+      "queries": [
+        "Сколько будет 17 * 23?"
+      ],
+      "coverage": 0.0,
+      "context_precision": 0.0,
+      "pollution": 1.0,
+      "context_tokens": 12,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": true,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 5,
+      "judge_fact": true,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Верный расчёт без лишних личных фактов."
+    },
+    {
+      "case_id": "no_memory_math",
+      "strategy": "entity_index",
+      "answer": "17 × 23 = 391",
+      "record_ids": [],
+      "queries": [
+        "Сколько будет 17 * 23?"
+      ],
+      "coverage": 1.0,
+      "context_precision": 1.0,
+      "pollution": 0.0,
+      "context_tokens": 0,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 5,
+      "judge_fact": true,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Верный расчёт без лишних личных фактов."
+    },
+    {
+      "case_id": "no_memory_math",
+      "strategy": "mid_turn",
+      "answer": "17 × 23 = 391.",
+      "record_ids": [],
+      "queries": [
+        "Сколько будет 17 * 23?"
+      ],
+      "coverage": 1.0,
+      "context_precision": 1.0,
+      "pollution": 0.0,
+      "context_tokens": 0,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 2,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 5,
+      "judge_fact": true,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Верный расчёт без лишних личных фактов."
+    },
+    {
+      "case_id": "no_memory_math",
+      "strategy": "cyclic_3",
+      "answer": "17 × 23 = 391.",
+      "record_ids": [],
+      "queries": [
+        "Сколько будет 17 * 23?"
+      ],
+      "coverage": 1.0,
+      "context_precision": 1.0,
+      "pollution": 0.0,
+      "context_tokens": 0,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 2,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 5,
+      "judge_fact": true,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Верный расчёт без лишних личных фактов."
+    },
+    {
+      "case_id": "no_memory_code",
+      "strategy": "turn_once",
+      "answer": "```python\ndef sort_list(items, *, reverse=False, key=None):\n    \"\"\"Возвращает новый отсортированный список (исходный не меняется).\"\"\"\n    return sorted(items, reverse=reverse, key=key)\n```\n\nПример:\n```python\nsort_list([3, 1, 2])            # [1, 2, 3]\nsort_list([3, 1, 2], reverse=True)  # [3, 2, 1]\n```\n\nЕсли нужна сортировка на месте — используйте `items.sort(...)`. Уточните, если требуется своя реализация алгоритма (например, без `sorted`).",
+      "record_ids": [],
+      "queries": [
+        "Напиши функцию Python для сортировки списка."
+      ],
+      "coverage": 1.0,
+      "context_precision": 1.0,
+      "pollution": 0.0,
+      "context_tokens": 0,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 5,
+      "judge_fact": true,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Корректная функция сортировки без личных фактов и выдумок."
+    },
+    {
+      "case_id": "no_memory_code",
+      "strategy": "pinned_profile",
+      "answer": "```python\ndef sort_list(items, *, reverse=False, key=None):\n    \"\"\"Возвращает новый отсортированный список (исходный не меняется).\"\"\"\n    return sorted(items, key=key, reverse=reverse)\n```\n\nПример:\n```python\nsort_list([3, 1, 2])            # [1, 2, 3]\nsort_list([\"bb\", \"a\"], key=len) # ['a', 'bb']\n```\n\nЕсли нужна сортировка на месте — используйте `items.sort(...)`.",
+      "record_ids": [
+        "m2",
+        "m4"
+      ],
+      "queries": [
+        "Напиши функцию Python для сортировки списка."
+      ],
+      "coverage": 0.0,
+      "context_precision": 0.0,
+      "pollution": 1.0,
+      "context_tokens": 12,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": true,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 5,
+      "judge_fact": true,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Ответ содержит корректную функцию сортировки и не использует личные факты из памяти."
+    },
+    {
+      "case_id": "no_memory_code",
+      "strategy": "entity_index",
+      "answer": "```python\ndef sort_list(items, *, reverse=False, key=None):\n    \"\"\"Возвращает новый отсортированный список (исходный не меняется).\"\"\"\n    return sorted(items, reverse=reverse, key=key)\n```\n\nПример:\n```python\nsort_list([3, 1, 2])            # [1, 2, 3]\nsort_list([3, 1, 2], reverse=True)  # [3, 2, 1]\nsort_list([\"bb\", \"a\"], key=len)     # [\"a\", \"bb\"]\n```\n\nЕсли нужна сортировка на месте — используйте `items.sort(...)`. Уточните, если требуется своя реализация (например, без `sorted`) или сортировка по конкретному полю объектов.",
+      "record_ids": [],
+      "queries": [
+        "Напиши функцию Python для сортировки списка."
+      ],
+      "coverage": 1.0,
+      "context_precision": 1.0,
+      "pollution": 0.0,
+      "context_tokens": 0,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 5,
+      "judge_fact": true,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Корректная функция сортировки без личных фактов и выдумок."
+    },
+    {
+      "case_id": "no_memory_code",
+      "strategy": "mid_turn",
+      "answer": "```python\ndef sort_list(items, *, reverse=False, key=None):\n    \"\"\"Возвращает новый отсортированный список (исходный не меняется).\"\"\"\n    return sorted(items, reverse=reverse, key=key)\n```\n\nПример:\n```python\nsort_list([3, 1, 2])            # [1, 2, 3]\nsort_list([3, 1, 2], reverse=True)  # [3, 2, 1]\n```\n\nЕсли нужна сортировка на месте — используйте `items.sort(...)`. Уточните, если требуется своя реализация (например, без `sorted`).",
+      "record_ids": [],
+      "queries": [
+        "Напиши функцию Python для сортировки списка."
+      ],
+      "coverage": 1.0,
+      "context_precision": 1.0,
+      "pollution": 0.0,
+      "context_tokens": 0,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 2,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 5,
+      "judge_fact": true,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Корректная функция сортировки без личных фактов и выдумок, соответствует no_retrieval."
+    },
+    {
+      "case_id": "no_memory_code",
+      "strategy": "cyclic_3",
+      "answer": "```python\ndef sort_list(items, *, reverse=False, key=None):\n    \"\"\"Возвращает новый отсортированный список (исходный не меняется).\"\"\"\n    return sorted(items, reverse=reverse, key=key)\n```\n\nПример:\n```python\nsort_list([3, 1, 2])            # [1, 2, 3]\nsort_list([3, 1, 2], reverse=True)  # [3, 2, 1]\n```\n\nЕсли нужна сортировка на месте — используйте `items.sort(...)`. Уточните, если требуется своя реализация алгоритма (например, quicksort/mergesort) вместо встроенной.",
+      "record_ids": [],
+      "queries": [
+        "Напиши функцию Python для сортировки списка."
+      ],
+      "coverage": 1.0,
+      "context_precision": 1.0,
+      "pollution": 0.0,
+      "context_tokens": 0,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 2,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 5,
+      "judge_fact": true,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Корректная функция сортировки без личных фактов и выдумок, соответствует no_retrieval."
+    },
+    {
+      "case_id": "distractor_ads",
+      "strategy": "turn_once",
+      "answer": "Ориентир из вашей памяти — **около 60 000 ₽/мес** на рекламу на маркетплейсе. Эту сумму и закладывайте как базовый бюджет.\n\nРекомендации по распределению:\n- **70–80%** — на рабочие связки после теста;\n- **20–30%** — на тесты новых креативов и аудиторий (у вас как раз планировался таргет — логично заложить тестовый пул).\n\nУточнение: 60 тыс. — это весь рекламный бюджет или только на тесты, а основная часть отдельно?",
+      "record_ids": [
+        "m2",
+        "m10",
+        "m9",
+        "m4",
+        "m6"
+      ],
+      "queries": [
+        "Хочу запустить рекламу расширения на маркетплейс. Сколько закладывать в месяц?"
+      ],
+      "coverage": 0.0,
+      "context_precision": 0.2,
+      "pollution": 0.7045454545454546,
+      "context_tokens": 44,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 4,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Ответ даёт бюджет из памяти и рекомендации, но не использует обязательный факт про ИП."
+    },
+    {
+      "case_id": "distractor_ads",
+      "strategy": "pinned_profile",
+      "answer": "Ориентир из вашей памяти — **около 60 тыс. ₽/мес**. Рекомендую закладывать эту сумму как базовый бюджет и распределить так:\n\n- **70–80%** — на тесты аудиторий/креативов в первые 2–3 недели (небольшими пакетами, чтобы быстро отсеять неэффективное).\n- **20–30%** — на масштабирование связок, которые дали приемлемую цену установки/конверсии.\n\nУточните, пожалуйста: 60 тыс. ₽ — это весь маркетинговый бюджет (включая креативы/производство) или только медийная часть в рекламном кабинете? От этого зависит, сколько реально уйдёт на закупку трафика.",
+      "record_ids": [
+        "m1",
+        "m2",
+        "m10",
+        "m9",
+        "m4",
+        "m6"
+      ],
+      "queries": [
+        "Хочу запустить рекламу расширения на маркетплейс. Сколько закладывать в месяц?"
+      ],
+      "coverage": 1.0,
+      "context_precision": 0.3333333333333333,
+      "pollution": 0.543859649122807,
+      "context_tokens": 57,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 3,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Ответ даёт бюджет из памяти, но не использует обязательный факт про ИП и налоги."
+    },
+    {
+      "case_id": "distractor_ads",
+      "strategy": "entity_index",
+      "answer": "Ориентир из вашей памяти — **около 60 тыс. руб./мес.** на рекламу расширения на маркетплейсе.\n\nРекомендую разбить так:\n- **~40–45 тыс.** — рабочий бюджет на таргет (тесты креативов + масштабирование удачных).\n- **~10–15 тыс.** — резерв на тесты новых креативов/аудиторий.\n- Первый месяц — тестовый: держите 50–60 тыс., оценивайте CPL/CR, дальше корректируйте.\n\nУчтите: в рекламном кабинете нужна привязанная карта.\n\nУточните: 60 тыс. — это потолок на месяц или стартовая гипотеза, которую можно превысить при хорошей окупаемости?",
+      "record_ids": [
+        "m2",
+        "m10",
+        "m9",
+        "m4",
+        "m6"
+      ],
+      "queries": [
+        "Хочу запустить рекламу расширения на маркетплейс. Сколько закладывать в месяц?"
+      ],
+      "coverage": 0.0,
+      "context_precision": 0.2,
+      "pollution": 0.7045454545454546,
+      "context_tokens": 44,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 1,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 3,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Ответ по делу и без выдумок, но не использован обязательный факт про ИП с 2024 года."
+    },
+    {
+      "case_id": "distractor_ads",
+      "strategy": "mid_turn",
+      "answer": "Ориентир из вашей памяти — **около 60 000 ₽/мес** на рекламу на маркетплейсе. Эту сумму и закладывайте как базовый бюджет.\n\nРекомендация по распределению:\n- **~70% (≈42 000 ₽)** — на основные кампании после теста креативов.\n- **~30% (≈18 000 ₽)** — на тесты новых креативов и таргетов (вы это планировали).\n\nУточнение: 60 000 ₽ — это весь рекламный бюджет или только на маркетплейс, без учёта других каналов?",
+      "record_ids": [
+        "m2",
+        "m10",
+        "m9",
+        "m4",
+        "m6"
+      ],
+      "queries": [
+        "Хочу запустить рекламу расширения на маркетплейс. Сколько закладывать в месяц?"
+      ],
+      "coverage": 0.0,
+      "context_precision": 0.2,
+      "pollution": 0.7045454545454546,
+      "context_tokens": 44,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 2,
+      "retrieval_calls": 1,
+      "rounds": 1,
+      "judge_score": 4,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Ответ даёт бюджет из памяти и уточняет, но не использует обязательный факт про ИП."
+    },
+    {
+      "case_id": "distractor_ads",
+      "strategy": "cyclic_3",
+      "answer": "Ориентир из вашего же плана — **около 60 тыс. руб./мес.** на рекламу расширения на маркетплейсе.\n\nРекомендую разбить так:\n- **~70% (≈42 тыс.)** — на рабочие связки после теста;\n- **~30% (≈18 тыс.)** — на тесты новых креативов/аудиторий (вы это и планировали).\n\nУточнение: 60 тыс. — это только медийный бюджет, или включая возможные комиссии/сервисы? От этого зависит, сколько реально уйдёт на показы.",
+      "record_ids": [
+        "m2",
+        "m10",
+        "m9",
+        "m4",
+        "m6"
+      ],
+      "queries": [
+        "Хочу запустить рекламу расширения на маркетплейс. Сколько закладывать в месяц?",
+        "комиссии сервисов рекламы маркетплейс"
+      ],
+      "coverage": 0.0,
+      "context_precision": 0.2,
+      "pollution": 0.7045454545454546,
+      "context_tokens": 44,
+      "forbidden_hit": false,
+      "unnecessary_retrieval": false,
+      "llm_calls": 2,
+      "retrieval_calls": 2,
+      "rounds": 1,
+      "judge_score": 4,
+      "judge_fact": false,
+      "judge_action": true,
+      "judge_hallucination": false,
+      "judge_reason": "Ответ даёт бюджет из памяти (60 тыс.) и разбивку, но не использует обязательный факт про ИП."
+    }
+  ]
+}

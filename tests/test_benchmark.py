@@ -76,3 +76,12 @@ def test_full_report_runs() -> None:
     report = run_benchmark(CASES)
     assert len(report.summaries) == 6
     assert len(report.case_results) == 14 * 6
+
+
+def test_parse_json_object() -> None:
+    import pytest
+
+    pytest.importorskip("openai")
+    from memory_recall_bench.llm import parse_json_object
+
+    assert parse_json_object('text {"queries": ["a"]} tail')["queries"] == ["a"]

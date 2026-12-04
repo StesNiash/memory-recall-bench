@@ -5,3 +5,8 @@ __pycache__/
 dist/
 build/
 *.egg-info/
+.env
+.env.*
+!.env.example
+results/llm_smoke*
+results/llm_run.*
