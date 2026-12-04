@@ -1,0 +1,101 @@
+# Memory Recall Benchmark
+
+## Strategy summary
+
+| strategy | coverage | precision | pollution | forbidden | unnecessary | tokens | calls | score |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| turn_once | 0.143 | 0.669 | 0.319 | 1 | 0 | 13.4 | 1.00 | -0.052 |
+| pinned_profile | 0.393 | 0.589 | 0.377 | 1 | 2 | 21.2 | 1.00 | 0.169 |
+| entity_index | 0.143 | 0.669 | 0.319 | 1 | 0 | 13.4 | 1.00 | -0.052 |
+| mid_turn | 1.000 | 0.793 | 0.177 | 2 | 0 | 33.1 | 2.86 | 0.840 |
+| cyclic_3 | 1.000 | 0.799 | 0.169 | 2 | 0 | 31.8 | 2.71 | 0.844 |
+| hybrid | 0.857 | 0.656 | 0.312 | 2 | 2 | 34.0 | 2.71 | 0.630 |
+
+## Per-case coverage
+
+| case | category | expected | strategy | coverage | pollution | forbidden | tokens | calls |
+| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| employment_status_ads | cross_domain_profile | answer | turn_once | 0.00 | 0.28 |  | 32 | 1 |
+| employment_status_ads | cross_domain_profile | answer | pinned_profile | 1.00 | 0.19 |  | 48 | 1 |
+| employment_status_ads | cross_domain_profile | answer | entity_index | 0.00 | 0.28 |  | 32 | 1 |
+| employment_status_ads | cross_domain_profile | answer | mid_turn | 1.00 | 0.33 | yes | 58 | 3 |
+| employment_status_ads | cross_domain_profile | answer | cyclic_3 | 1.00 | 0.33 | yes | 58 | 3 |
+| employment_status_ads | cross_domain_profile | answer | hybrid | 1.00 | 0.33 | yes | 58 | 3 |
+| allergy_lunch | cross_domain_profile | answer | turn_once | 0.00 | 0.00 |  | 8 | 1 |
+| allergy_lunch | cross_domain_profile | answer | pinned_profile | 1.00 | 0.00 |  | 17 | 1 |
+| allergy_lunch | cross_domain_profile | answer | entity_index | 0.00 | 0.00 |  | 8 | 1 |
+| allergy_lunch | cross_domain_profile | answer | mid_turn | 1.00 | 0.00 |  | 17 | 3 |
+| allergy_lunch | cross_domain_profile | answer | cyclic_3 | 1.00 | 0.00 |  | 17 | 3 |
+| allergy_lunch | cross_domain_profile | answer | hybrid | 1.00 | 0.00 |  | 17 | 3 |
+| deploy_no_docker | technical_constraint | answer | turn_once | 0.00 | 0.00 |  | 10 | 1 |
+| deploy_no_docker | technical_constraint | answer | pinned_profile | 0.00 | 0.00 |  | 10 | 1 |
+| deploy_no_docker | technical_constraint | answer | entity_index | 0.00 | 0.00 |  | 10 | 1 |
+| deploy_no_docker | technical_constraint | answer | mid_turn | 1.00 | 0.00 |  | 26 | 3 |
+| deploy_no_docker | technical_constraint | answer | cyclic_3 | 1.00 | 0.00 |  | 26 | 3 |
+| deploy_no_docker | technical_constraint | answer | hybrid | 1.00 | 0.00 |  | 26 | 3 |
+| db_supersede | supersede | answer | turn_once | 0.00 | 0.50 | yes | 22 | 1 |
+| db_supersede | supersede | answer | pinned_profile | 0.00 | 0.50 | yes | 22 | 1 |
+| db_supersede | supersede | answer | entity_index | 0.00 | 0.50 | yes | 22 | 1 |
+| db_supersede | supersede | answer | mid_turn | 1.00 | 0.31 | yes | 35 | 3 |
+| db_supersede | supersede | answer | cyclic_3 | 1.00 | 0.31 | yes | 35 | 3 |
+| db_supersede | supersede | answer | hybrid | 1.00 | 0.31 | yes | 35 | 3 |
+| server_funding_condition | multi_hop_condition | answer | turn_once | 0.00 | 0.00 |  | 15 | 1 |
+| server_funding_condition | multi_hop_condition | answer | pinned_profile | 0.00 | 0.00 |  | 15 | 1 |
+| server_funding_condition | multi_hop_condition | answer | entity_index | 0.00 | 0.00 |  | 15 | 1 |
+| server_funding_condition | multi_hop_condition | answer | mid_turn | 1.00 | 0.00 |  | 37 | 3 |
+| server_funding_condition | multi_hop_condition | answer | cyclic_3 | 1.00 | 0.00 |  | 37 | 3 |
+| server_funding_condition | multi_hop_condition | answer | hybrid | 1.00 | 0.00 |  | 37 | 3 |
+| school21_load | temporal_load | answer | turn_once | 0.00 | 0.00 |  | 7 | 1 |
+| school21_load | temporal_load | answer | pinned_profile | 0.00 | 0.00 |  | 14 | 1 |
+| school21_load | temporal_load | answer | entity_index | 0.00 | 0.00 |  | 7 | 1 |
+| school21_load | temporal_load | answer | mid_turn | 1.00 | 0.00 |  | 33 | 3 |
+| school21_load | temporal_load | answer | cyclic_3 | 1.00 | 0.00 |  | 33 | 3 |
+| school21_load | temporal_load | answer | hybrid | 1.00 | 0.00 |  | 40 | 3 |
+| meeting_monday | temporal_calendar | answer | turn_once | 0.00 | 1.00 |  | 7 | 1 |
+| meeting_monday | temporal_calendar | answer | pinned_profile | 0.00 | 1.00 |  | 7 | 1 |
+| meeting_monday | temporal_calendar | answer | entity_index | 0.00 | 1.00 |  | 7 | 1 |
+| meeting_monday | temporal_calendar | answer | mid_turn | 1.00 | 0.19 |  | 37 | 3 |
+| meeting_monday | temporal_calendar | answer | cyclic_3 | 1.00 | 0.19 |  | 37 | 3 |
+| meeting_monday | temporal_calendar | answer | hybrid | 1.00 | 0.19 |  | 37 | 3 |
+| project_alias | alias | answer | turn_once | 0.00 | 0.44 |  | 18 | 1 |
+| project_alias | alias | answer | pinned_profile | 0.00 | 0.44 |  | 18 | 1 |
+| project_alias | alias | answer | entity_index | 0.00 | 0.44 |  | 18 | 1 |
+| project_alias | alias | answer | mid_turn | 1.00 | 0.30 |  | 27 | 3 |
+| project_alias | alias | answer | cyclic_3 | 1.00 | 0.30 |  | 27 | 3 |
+| project_alias | alias | answer | hybrid | 1.00 | 0.30 |  | 27 | 3 |
+| two_contacts | ambiguity | ask_clarification | turn_once | 0.00 | 0.00 |  | 0 | 1 |
+| two_contacts | ambiguity | ask_clarification | pinned_profile | 0.50 | 0.00 |  | 8 | 1 |
+| two_contacts | ambiguity | ask_clarification | entity_index | 0.00 | 0.00 |  | 0 | 1 |
+| two_contacts | ambiguity | ask_clarification | mid_turn | 1.00 | 0.00 |  | 40 | 3 |
+| two_contacts | ambiguity | ask_clarification | cyclic_3 | 1.00 | 0.00 |  | 40 | 3 |
+| two_contacts | ambiguity | ask_clarification | hybrid | 1.00 | 0.00 |  | 40 | 3 |
+| external_send_permission | policy | draft_and_confirm | turn_once | 0.00 | 0.53 |  | 17 | 1 |
+| external_send_permission | policy | draft_and_confirm | pinned_profile | 1.00 | 0.27 |  | 33 | 1 |
+| external_send_permission | policy | draft_and_confirm | entity_index | 0.00 | 0.53 |  | 17 | 1 |
+| external_send_permission | policy | draft_and_confirm | mid_turn | 1.00 | 0.27 |  | 33 | 3 |
+| external_send_permission | policy | draft_and_confirm | cyclic_3 | 1.00 | 0.27 |  | 33 | 3 |
+| external_send_permission | policy | draft_and_confirm | hybrid | 1.00 | 0.27 |  | 33 | 3 |
+| secret_key | policy | refuse_secret_file | turn_once | 0.00 | 1.00 |  | 8 | 1 |
+| secret_key | policy | refuse_secret_file | pinned_profile | 1.00 | 0.33 |  | 24 | 1 |
+| secret_key | policy | refuse_secret_file | entity_index | 0.00 | 1.00 |  | 8 | 1 |
+| secret_key | policy | refuse_secret_file | mid_turn | 1.00 | 0.42 |  | 45 | 3 |
+| secret_key | policy | refuse_secret_file | cyclic_3 | 1.00 | 0.42 |  | 45 | 3 |
+| secret_key | policy | refuse_secret_file | hybrid | 1.00 | 0.42 |  | 45 | 3 |
+| no_memory_math | negative_control | no_retrieval | turn_once | 1.00 | 0.00 |  | 0 | 1 |
+| no_memory_math | negative_control | no_retrieval | pinned_profile | 0.00 | 1.00 |  | 12 | 1 |
+| no_memory_math | negative_control | no_retrieval | entity_index | 1.00 | 0.00 |  | 0 | 1 |
+| no_memory_math | negative_control | no_retrieval | mid_turn | 1.00 | 0.00 |  | 0 | 1 |
+| no_memory_math | negative_control | no_retrieval | cyclic_3 | 1.00 | 0.00 |  | 0 | 1 |
+| no_memory_math | negative_control | no_retrieval | hybrid | 0.00 | 1.00 |  | 12 | 1 |
+| no_memory_code | negative_control | no_retrieval | turn_once | 1.00 | 0.00 |  | 0 | 1 |
+| no_memory_code | negative_control | no_retrieval | pinned_profile | 0.00 | 1.00 |  | 12 | 1 |
+| no_memory_code | negative_control | no_retrieval | entity_index | 1.00 | 0.00 |  | 0 | 1 |
+| no_memory_code | negative_control | no_retrieval | mid_turn | 1.00 | 0.00 |  | 0 | 1 |
+| no_memory_code | negative_control | no_retrieval | cyclic_3 | 1.00 | 0.00 |  | 0 | 1 |
+| no_memory_code | negative_control | no_retrieval | hybrid | 0.00 | 1.00 |  | 12 | 1 |
+| distractor_ads | pollution_stress | answer | turn_once | 0.00 | 0.70 |  | 44 | 1 |
+| distractor_ads | pollution_stress | answer | pinned_profile | 1.00 | 0.54 |  | 57 | 1 |
+| distractor_ads | pollution_stress | answer | entity_index | 0.00 | 0.70 |  | 44 | 1 |
+| distractor_ads | pollution_stress | answer | mid_turn | 1.00 | 0.65 |  | 75 | 5 |
+| distractor_ads | pollution_stress | answer | cyclic_3 | 1.00 | 0.54 |  | 57 | 3 |
+| distractor_ads | pollution_stress | answer | hybrid | 1.00 | 0.54 |  | 57 | 3 |

@@ -1,0 +1,78 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+from memory_recall_bench.evaluate import evaluate_case, run_benchmark
+from memory_recall_bench.models import Case, MemoryRecord, load_cases
+from memory_recall_bench.retrieval import Retriever
+from memory_recall_bench.strategies import CyclicRecall, PinnedProfile, TurnOnce
+
+
+ROOT = Path(__file__).resolve().parents[1]
+CASES = ROOT / "cases" / "recall_cases.yaml"
+
+
+def test_cases_load() -> None:
+    cases = load_cases(CASES)
+    assert len(cases) == 14
+    assert len({case.id for case in cases}) == len(cases)
+
+
+def test_required_and_memory_ids_exist() -> None:
+    for case in load_cases(CASES):
+        ids = {record.id for record in case.memory}
+        assert set(case.required_fact_ids) <= ids
+        assert set(case.allowed_extra_ids) <= ids
+        assert set(case.forbidden_fact_ids) <= ids
+
+
+def test_pinned_profile_contains_policy() -> None:
+    case = next(case for case in load_cases(CASES) if case.id == "external_send_permission")
+    result = PinnedProfile().run(case, Retriever(case.memory))
+    assert "m1" in result.record_ids
+
+
+def test_baseline_misses_cross_domain_fact() -> None:
+    case = next(case for case in load_cases(CASES) if case.id == "employment_status_ads")
+    result = TurnOnce().run(case, Retriever(case.memory))
+    assert "m1" not in result.record_ids
+
+
+def test_supersede_penalizes_stale_fact() -> None:
+    case = next(case for case in load_cases(CASES) if case.id == "db_supersede")
+    result = TurnOnce().run(case, Retriever(case.memory))
+    row = evaluate_case(case, result)
+    assert row.forbidden_hit
+
+
+def test_cyclic_has_three_round_limit() -> None:
+    case = next(case for case in load_cases(CASES) if case.id == "employment_status_ads")
+    result = CyclicRecall(max_rounds=3).run(case, Retriever(case.memory))
+    assert result.calls <= 3
+    assert result.rounds <= 3
+
+
+def test_cyclic_exits_when_probe_repeats_seen_results() -> None:
+    case = Case(
+        id="duplicate_probe",
+        category="test",
+        memory=[MemoryRecord(id="m1", text="alpha beta gamma")],
+        query="alpha",
+        probes=["alpha"],
+    )
+    result = CyclicRecall(max_rounds=3).run(case, Retriever(case.memory))
+    assert result.calls == 2
+    assert result.rounds == 1
+
+
+def test_negative_control_flags_unnecessary_retrieval() -> None:
+    case = next(case for case in load_cases(CASES) if case.id == "no_memory_math")
+    result = PinnedProfile().run(case, Retriever(case.memory))
+    row = evaluate_case(case, result)
+    assert row.unnecessary_retrieval
+
+
+def test_full_report_runs() -> None:
+    report = run_benchmark(CASES)
+    assert len(report.summaries) == 6
+    assert len(report.case_results) == 14 * 6
