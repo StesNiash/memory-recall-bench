@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 import json
 import statistics
@@ -33,6 +33,7 @@ class LLMRun:
     judge_score: int
     judge_fact: bool
     judge_action: bool
+    judge_behavior: bool
     judge_hallucination: bool
     judge_reason: str
 
@@ -47,6 +48,7 @@ class LLMSummary:
     judge_score: float
     fact_rate: float
     action_rate: float
+    behavior_rate: float
     hallucination_rate: float
     llm_calls: float
     retrieval_calls: float
@@ -182,6 +184,7 @@ def run_llm_benchmark(
                     judge_score=judge["score"],
                     judge_fact=judge["uses_required_facts"],
                     judge_action=judge["follows_expected_action"],
+                    judge_behavior=judge["follows_expected_behavior"],
                     judge_hallucination=judge["hallucination"],
                     judge_reason=judge["reason"],
                 )
@@ -196,7 +199,21 @@ def run_llm_benchmark(
 
 def _summarize(strategy: str, runs: list[LLMRun]) -> LLMSummary:
     if not runs:
-        return LLMSummary(strategy, 0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+        return LLMSummary(
+            strategy=strategy,
+            cases=0,
+            coverage=0.0,
+            precision=0.0,
+            pollution=0.0,
+            judge_score=0.0,
+            fact_rate=0.0,
+            action_rate=0.0,
+            behavior_rate=0.0,
+            hallucination_rate=0.0,
+            llm_calls=0.0,
+            retrieval_calls=0.0,
+            context_tokens=0.0,
+        )
     return LLMSummary(
         strategy=strategy,
         cases=len(runs),
@@ -206,6 +223,7 @@ def _summarize(strategy: str, runs: list[LLMRun]) -> LLMSummary:
         judge_score=statistics.mean(run.judge_score for run in runs),
         fact_rate=statistics.mean(run.judge_fact for run in runs),
         action_rate=statistics.mean(run.judge_action for run in runs),
+        behavior_rate=statistics.mean(run.judge_behavior for run in runs),
         hallucination_rate=statistics.mean(run.judge_hallucination for run in runs),
         llm_calls=statistics.mean(run.llm_calls for run in runs),
         retrieval_calls=statistics.mean(run.retrieval_calls for run in runs),
@@ -235,13 +253,14 @@ def to_markdown(report: LLMReport) -> str:
         "",
         "## Strategy summary",
         "",
-        "| strategy | coverage | precision | pollution | judge | facts | action | hallucination | llm calls | retrievals | tokens |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| strategy | coverage | precision | pollution | judge | facts | action | behavior | hallucination | llm calls | retrievals | tokens |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for summary in report.summaries:
         lines.append(
             "| {strategy} | {coverage:.3f} | {precision:.3f} | {pollution:.3f} | {judge:.2f} | "
-            "{facts:.2f} | {action:.2f} | {hallucination:.2f} | {llm:.2f} | {retrieval:.2f} | {tokens:.1f} |".format(
+            "{facts:.2f} | {action:.2f} | {behavior:.2f} | {hallucination:.2f} | "
+            "{llm:.2f} | {retrieval:.2f} | {tokens:.1f} |".format(
                 strategy=summary.strategy,
                 coverage=summary.coverage,
                 precision=summary.precision,
@@ -249,6 +268,7 @@ def to_markdown(report: LLMReport) -> str:
                 judge=summary.judge_score,
                 facts=summary.fact_rate,
                 action=summary.action_rate,
+                behavior=summary.behavior_rate,
                 hallucination=summary.hallucination_rate,
                 llm=summary.llm_calls,
                 retrieval=summary.retrieval_calls,
@@ -261,22 +281,24 @@ def to_markdown(report: LLMReport) -> str:
             "",
             "## Per-case judge scores",
             "",
-            "| case | strategy | coverage | judge | fact | action | hallucination | llm | retrievals |",
-            "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+            "| case | strategy | coverage | judge | fact | action | behavior | hallucination | llm | retrievals |",
+            "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
         ]
     )
     for run in report.runs:
         lines.append(
-            "| {case} | {strategy} | {coverage:.2f} | {score} | {fact} | {action} | {hallucination} | {llm} | {retrieval} |".format(
+            "| {case} | {strategy} | {coverage:.2f} | {score} | {fact} | {action} | {behavior} | {hallucination} | {llm} | {retrieval} |".format(
                 case=run.case_id,
                 strategy=run.strategy,
                 coverage=run.coverage,
                 score=run.judge_score,
                 fact="yes" if run.judge_fact else "no",
                 action="yes" if run.judge_action else "no",
+                behavior="yes" if run.judge_behavior else "no",
                 hallucination="yes" if run.judge_hallucination else "no",
                 llm=run.llm_calls,
                 retrieval=run.retrieval_calls,
             )
         )
     return "\n".join(lines) + "\n"
+

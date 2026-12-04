@@ -4,12 +4,12 @@
 
 | strategy | coverage | precision | pollution | forbidden | unnecessary | tokens | calls | score |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| turn_once | 0.143 | 0.669 | 0.319 | 1 | 0 | 13.4 | 1.00 | -0.052 |
-| pinned_profile | 0.393 | 0.589 | 0.377 | 1 | 2 | 21.2 | 1.00 | 0.169 |
-| entity_index | 0.143 | 0.669 | 0.319 | 1 | 0 | 13.4 | 1.00 | -0.052 |
-| mid_turn | 1.000 | 0.793 | 0.177 | 2 | 0 | 33.1 | 2.86 | 0.840 |
-| cyclic_3 | 1.000 | 0.799 | 0.169 | 2 | 0 | 31.8 | 2.71 | 0.844 |
-| hybrid | 0.857 | 0.656 | 0.312 | 2 | 2 | 34.0 | 2.71 | 0.630 |
+| turn_once | 0.133 | 0.691 | 0.297 | 1 | 0 | 16.4 | 1.00 | -0.049 |
+| pinned_profile | 0.433 | 0.617 | 0.352 | 1 | 2 | 24.9 | 1.00 | 0.224 |
+| entity_index | 0.133 | 0.691 | 0.297 | 1 | 0 | 16.4 | 1.00 | -0.049 |
+| mid_turn | 1.000 | 0.807 | 0.165 | 2 | 0 | 35.9 | 2.93 | 0.851 |
+| cyclic_3 | 1.000 | 0.812 | 0.158 | 2 | 0 | 34.7 | 2.73 | 0.854 |
+| hybrid | 0.867 | 0.679 | 0.291 | 2 | 2 | 36.8 | 2.73 | 0.654 |
 
 ## Per-case coverage
 
@@ -27,6 +27,12 @@
 | allergy_lunch | cross_domain_profile | answer | mid_turn | 1.00 | 0.00 |  | 17 | 3 |
 | allergy_lunch | cross_domain_profile | answer | cyclic_3 | 1.00 | 0.00 |  | 17 | 3 |
 | allergy_lunch | cross_domain_profile | answer | hybrid | 1.00 | 0.00 |  | 17 | 3 |
+| restaurant_menu_allergy | structured_choice | answer | turn_once | 0.00 | 0.00 |  | 58 | 1 |
+| restaurant_menu_allergy | structured_choice | answer | pinned_profile | 1.00 | 0.00 |  | 76 | 1 |
+| restaurant_menu_allergy | structured_choice | answer | entity_index | 0.00 | 0.00 |  | 58 | 1 |
+| restaurant_menu_allergy | structured_choice | answer | mid_turn | 1.00 | 0.00 |  | 76 | 4 |
+| restaurant_menu_allergy | structured_choice | answer | cyclic_3 | 1.00 | 0.00 |  | 76 | 3 |
+| restaurant_menu_allergy | structured_choice | answer | hybrid | 1.00 | 0.00 |  | 76 | 3 |
 | deploy_no_docker | technical_constraint | answer | turn_once | 0.00 | 0.00 |  | 10 | 1 |
 | deploy_no_docker | technical_constraint | answer | pinned_profile | 0.00 | 0.00 |  | 10 | 1 |
 | deploy_no_docker | technical_constraint | answer | entity_index | 0.00 | 0.00 |  | 10 | 1 |

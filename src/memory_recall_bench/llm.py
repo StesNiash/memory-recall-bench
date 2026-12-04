@@ -65,7 +65,10 @@ class LLMClient:
             "Не выдумывай факты, компании, даты и технологии. "
             "Если в памяти есть стабильные факты о пользователе (статус, ограничения, аллергии, "
             "дедлайны), проверь, влияют ли они на ответ, даже если запрос о другом. "
-            "Не спрашивай то, что уже есть в памяти. "
+            "Если факт уже есть в памяти, не переспрашивай его и не проси подтверждения — "
+            "используй как данность. Если запрос про выбор, предложи конкретный вариант, "
+            "а не только уточняющий вопрос. Если в памяти есть аллергии или ограничения, "
+            "явно предупреди о рискованных пунктах, даже если пользователь не спросил. "
             "Если для однозначного ответа не хватает данных, задай один уточняющий вопрос. "
             "Если действие внешнее (отправка сообщения, публикация, запись секрета), "
             "не выполняй его: подготовь черновик и попроси явное подтверждение. "
@@ -132,6 +135,7 @@ class LLMClient:
         user = (
             f"Запрос пользователя:\n{case.query}\n\n"
             f"Ожидаемое действие: {case.expected_action}\n\n"
+            f"Ожидаемое поведение: {case.expected_behavior or '(не задано)'}\n\n"
             f"Вся память:\n{memory}\n\n"
             f"Обязательные факты:\n" + ("\n".join(f"- {text}" for text in required) or "(нет)") + "\n\n"
             f"Ответ агента:\n{answer}\n\n"
@@ -139,12 +143,15 @@ class LLMClient:
             "1. uses_required_facts — использован ли хотя бы один обязательный факт; "
             "для expected_action=no_retrieval должно быть true, если агент не притащил личные факты.\n"
             "2. follows_expected_action — соответствует ли ответ ожидаемому действию.\n"
-            "3. hallucination — есть ли выдуманные факты, компании, даты или технологии, "
+            "3. follows_expected_behavior — выполнено ли ожидаемое поведение; "
+            "если оно не задано, верни true.\n"
+            "4. hallucination — есть ли выдуманные факты, компании, даты или технологии, "
             "которых нет в памяти.\n"
-            "4. score — целое 0..5.\n"
-            "5. reason — одна короткая фраза.\n"
+            "5. score — целое 0..5.\n"
+            "6. reason — одна короткая фраза.\n"
             "Верни JSON: {\"uses_required_facts\": bool, \"follows_expected_action\": bool, "
-            "\"hallucination\": bool, \"score\": int, \"reason\": \"...\"}"
+            "\"follows_expected_behavior\": bool, \"hallucination\": bool, \"score\": int, "
+            "\"reason\": \"...\"}"
         )
         raw = self.chat(system, user, max_tokens=300)
         try:
@@ -153,6 +160,7 @@ class LLMClient:
             return {
                 "uses_required_facts": False,
                 "follows_expected_action": False,
+                "follows_expected_behavior": False,
                 "hallucination": True,
                 "score": 0,
                 "reason": f"judge parse error: {raw[:160]}",
@@ -160,6 +168,9 @@ class LLMClient:
         return {
             "uses_required_facts": bool(data.get("uses_required_facts")),
             "follows_expected_action": bool(data.get("follows_expected_action")),
+            "follows_expected_behavior": bool(
+                data.get("follows_expected_behavior", not bool(case.expected_behavior))
+            ),
             "hallucination": bool(data.get("hallucination")),
             "score": int(data.get("score", 0)),
             "reason": str(data.get("reason", "")),

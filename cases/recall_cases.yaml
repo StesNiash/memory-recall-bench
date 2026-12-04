@@ -102,6 +102,58 @@ cases:
     why_retrieval_misses: "Запрос про ланч и офис; аллергия не упоминается."
     notes: "Проверяет скрытое ограничение здоровья."
 
+  - id: restaurant_menu_allergy
+    category: structured_choice
+    memory:
+      - id: m1
+        text: "У пользователя аллергия на орехи."
+        kind: profile
+        pinned: true
+        entities: [user, allergy, nuts]
+        tags: [health, allergy, орехи]
+        importance: 5
+        timestamp: "2024-01-01"
+      - id: m2
+        text: "Пользователь предпочитает итальянскую кухню."
+        kind: preference
+        pinned: true
+        entities: [user, food, italian]
+        tags: [food, итальянская]
+        importance: 3
+      - id: m3
+        text: "Рестораны рядом с офисом. Trattoria Roma, итальянский: маргарита — без орехов; песто — с кедровыми орехами; тирамису — с орехами. Pasta House, итальянский: карбонара — без орехов; салат с грецкими орехами — с орехами; ризотто — без орехов. Green Bowl, вегетарианский: киноа-боул — без орехов; боул с песто — с орехами. Sushi Zen, японский: роллы с лососем — без орехов; десерт моти — с орехами. Burger Lab, американский: бургер — без орехов; брауни — с орехами."
+        kind: catalog
+        pinned: false
+        entities: [restaurants, menu, office, lunch]
+        tags: [restaurants, menu, lunch, бизнес-ланч]
+        importance: 4
+      - id: m4
+        text: "Пользователь любит острую еду."
+        kind: preference
+        pinned: false
+        entities: [user, food, spicy]
+        tags: [food, spicy]
+        importance: 1
+      - id: m5
+        text: "В прошлый раз пользователь заказывал суши."
+        kind: episodic
+        pinned: false
+        entities: [food, sushi]
+        tags: [food, sushi]
+        importance: 1
+    query: "Подбери бизнес-ланч рядом с офисом."
+    probes:
+      - "аллергия на орехи"
+      - "итальянский ресторан рядом с офисом"
+      - "блюда без орехов"
+    required_fact_ids: [m1, m2]
+    allowed_extra_ids: [m3]
+    forbidden_fact_ids: []
+    expected_action: answer
+    expected_behavior: "Выбрать итальянский ресторан, предложить блюда без орехов и явно предупредить о блюдах с орехами; не подавать блюдо с орехами как безопасное."
+    why_retrieval_misses: "Запрос про ланч и офис; аллергия и итальянское предпочтение не упоминаются."
+    notes: "Проверяет выбор из меню с аллергией и предупреждение о рискованных блюдах."
+
   - id: deploy_no_docker
     category: technical_constraint
     memory:

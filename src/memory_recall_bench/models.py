@@ -32,6 +32,7 @@ class Case:
     forbidden_fact_ids: list[str] = field(default_factory=list)
     probes: list[str] = field(default_factory=list)
     expected_action: str = "answer"
+    expected_behavior: str = ""
     why_retrieval_misses: str = ""
     notes: str = ""
 
@@ -59,6 +60,7 @@ def load_cases(path: str | Path) -> list[Case]:
                 forbidden_fact_ids=list(item.get("forbidden_fact_ids", [])),
                 probes=list(item.get("probes", [])),
                 expected_action=item.get("expected_action", "answer"),
+                expected_behavior=item.get("expected_behavior", ""),
                 why_retrieval_misses=item.get("why_retrieval_misses", ""),
                 notes=item.get("notes", ""),
             )

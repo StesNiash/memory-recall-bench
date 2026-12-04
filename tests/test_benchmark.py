@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 from pathlib import Path
 
@@ -14,7 +14,7 @@ CASES = ROOT / "cases" / "recall_cases.yaml"
 
 def test_cases_load() -> None:
     cases = load_cases(CASES)
-    assert len(cases) == 14
+    assert len(cases) == 15
     assert len({case.id for case in cases}) == len(cases)
 
 
@@ -75,7 +75,7 @@ def test_negative_control_flags_unnecessary_retrieval() -> None:
 def test_full_report_runs() -> None:
     report = run_benchmark(CASES)
     assert len(report.summaries) == 6
-    assert len(report.case_results) == 14 * 6
+    assert len(report.case_results) == 15 * 6
 
 
 def test_parse_json_object() -> None:
@@ -85,3 +85,4 @@ def test_parse_json_object() -> None:
     from memory_recall_bench.llm import parse_json_object
 
     assert parse_json_object('text {"queries": ["a"]} tail')["queries"] == ["a"]
+
