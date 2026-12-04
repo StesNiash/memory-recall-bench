@@ -27,13 +27,15 @@ The `restaurant_menu_allergy` case contains five restaurants, Italian and non-It
 ## Strategies
 
 - `turn_once` — one BM25 retrieval before the turn.
-- `pinned_profile` — always inject pinned profile/policy records, plus one retrieval.
+- `oracle_profile` — **upper bound, not deployable**: always inject every pinned profile and policy record. Useful only to measure what perfect profile recall would buy.
+- `pinned_policy` — always inject only policy records, not user facts. This is the realistic “no user present” safety layer.
+- `constraint_gate` — always inject policy and health/technical constraints, then retrieve entities and the query. No user profile pinning.
 - `entity_index` — retrieve records matching query entities, plus one retrieval.
 - `mid_turn` — retrieve for the original query and every scripted or LLM-generated mid-generation probe.
 - `cyclic_3` — up to 3 retrieval cycles. A cycle stops early if a new probe returns only records that were already seen and used.
 - `hybrid` — pinned records + entity retrieval + up to two probes.
 
-The `cyclic_3` strategy implements the "generate → retrieve → continue, max 3 cycles, stop on duplicate retrieval" idea.
+`oracle_profile` is deliberately kept as an upper bound. It is not a production strategy for an autonomous agent that has no user in the loop. The realistic candidates are `pinned_policy` and `constraint_gate`.
 
 ## Deterministic results
 
@@ -42,7 +44,9 @@ No API key needed. BM25 with scripted probes.
 ```text
 strategy         coverage  precision  pollution  forbidden  unnecessary  tokens  calls  score
 turn_once           0.133      0.691      0.297          1            0    16.4   1.00  -0.049
-pinned_profile      0.433      0.617      0.352          1            2    24.9   1.00   0.224
+oracle_profile      0.433      0.617      0.352          1            2    24.9   1.00   0.224
+pinned_policy       0.267      0.736      0.236          1            0    18.5   1.00   0.115
+constraint_gate     0.333      0.691      0.297          1            0    19.6   1.00   0.151
 entity_index        0.133      0.691      0.297          1            0    16.4   1.00  -0.049
 mid_turn            1.000      0.807      0.165          2            0    35.9   2.93   0.851
 cyclic_3            1.000      0.812      0.158          2            0    34.7   2.73   0.854
@@ -52,10 +56,10 @@ hybrid              0.867      0.679      0.291          2            2    36.8 
 What this run says:
 
 - one-shot retrieval misses many cross-domain facts;
-- always injecting the profile helps coverage but pollutes negative controls;
+- `oracle_profile` helps coverage but pollutes negative controls, so it is not a free win;
+- `constraint_gate` recovers health/technical constraints without pinning a user profile;
 - scripted mid-turn probes recover all required facts in this suite;
-- `cyclic_3` matches `mid_turn` coverage with fewer calls and tokens;
-- on the pollution stress case, `cyclic_3` used **57 tokens / 3 calls** versus **75 tokens / 5 calls** for `mid_turn`, with the same coverage.
+- `cyclic_3` matches `mid_turn` coverage with fewer calls and tokens.
 
 This is a smoke-suite result, not a general claim.
 
@@ -71,24 +75,25 @@ export LLM_MODEL=deepseek-chat
 python run_llm.py
 ```
 
-Current LLM results (`deepseek-chat`, 15 cases, 75 runs):
+Current LLM results (`deepseek-chat`, 15 cases, 90 runs):
 
 ```text
 strategy         coverage  precision  pollution  judge  facts  action  behavior  halluc  llm calls  retrievals  tokens
-turn_once           0.133      0.691      0.297   3.33   0.40    1.00      0.93    0.13       1.00        1.00    16.4
-pinned_profile      0.433      0.617      0.352   3.73   0.53    1.00      1.00    0.07       1.00        1.00    24.9
-entity_index        0.133      0.691      0.297   3.60   0.40    1.00      1.00    0.13       1.00        1.00    16.4
-mid_turn            0.467      0.709      0.273   3.27   0.40    1.00      0.93    0.13       2.07        2.20    22.3
-cyclic_3            0.600      0.698      0.257   3.33   0.40    1.00      1.00    0.13       2.13        2.47    26.9
+turn_once           0.133      0.691      0.297   3.40   0.33    1.00      1.00    0.13       1.00        1.00    16.4
+pinned_policy       0.267      0.736      0.236   3.40   0.33    1.00      1.00    0.13       1.00        1.00    18.5
+constraint_gate     0.333      0.691      0.297   3.93   0.53    1.00      1.00    0.07       1.00        1.00    19.6
+entity_index        0.133      0.691      0.297   3.27   0.33    1.00      1.00    0.13       1.00        1.00    16.4
+mid_turn            0.400      0.719      0.266   3.53   0.40    1.00      1.00    0.13       2.07        2.13    21.2
+cyclic_3            0.467      0.720      0.249   3.47   0.40    1.00      1.00    0.13       2.00        2.33    23.7
 ```
 
 Observations:
 
-- `pinned_profile` is cheap and strong on stable facts; it solved the restaurant case by always keeping allergy and cuisine preference in context;
-- `cyclic_3` recovered more required context than `mid_turn`, but not always better answers; retrieval coverage is not answer usage;
-- in `allergy_lunch`, the allergy fact reached the context for `mid_turn` and `cyclic_3`, but the generated answer still ignored it;
-- in `restaurant_menu_allergy`, `cyclic_3` produced the intended answer: Italian restaurant, nut-free dishes, explicit warnings about nut dishes;
-- ambiguity is where mid-turn recall helps most: `two_contacts` needs both people in context before the model can ask the right clarifying question.
+- `constraint_gate` had the best judge score (**3.93**) without pinning a user profile; this is the most relevant result for an autonomous agent;
+- `pinned_policy` is cheap and safe, but it does not carry user facts, so it is not enough for personalized choices;
+- `oracle_profile` is absent from the LLM run on purpose: it is an upper bound, not a deployable strategy;
+- in `restaurant_menu_allergy`, `constraint_gate` solved the task: it kept the allergy constraint, retrieved the menus, chose an Italian restaurant, offered nut-free dishes, and warned about nut dishes;
+- retrieval coverage is not answer usage: some answers mention the right constraint even when it was not in their context, and the judge is not reliable enough to separate that from recall yet.
 
 ## Run
 

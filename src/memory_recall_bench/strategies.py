@@ -53,11 +53,45 @@ class TurnOnce(Strategy):
         )
 
 
-class PinnedProfile(Strategy):
-    name = "pinned_profile"
+class OracleProfile(Strategy):
+    name = "oracle_profile"
 
     def run(self, case: Case, retriever: Retriever) -> StrategyResult:
         records = _dedupe(retriever.pinned() + retriever.search(case.query))
+        return StrategyResult(
+            strategy=self.name,
+            record_ids=[record.id for record in records],
+            queries=[case.query],
+            calls=1,
+            rounds=1,
+        )
+
+
+class PinnedPolicy(Strategy):
+    name = "pinned_policy"
+
+    def run(self, case: Case, retriever: Retriever) -> StrategyResult:
+        policies = [record for record in retriever.records if record.kind == "policy"]
+        records = _dedupe(policies + retriever.search(case.query))
+        return StrategyResult(
+            strategy=self.name,
+            record_ids=[record.id for record in records],
+            queries=[case.query],
+            calls=1,
+            rounds=1,
+        )
+
+
+class ConstraintGate(Strategy):
+    name = "constraint_gate"
+
+    def run(self, case: Case, retriever: Retriever) -> StrategyResult:
+        constraints = [
+            record
+            for record in retriever.records
+            if record.kind in {"constraint", "health_constraint"}
+        ]
+        records = _dedupe(constraints + retriever.by_entities(case.query) + retriever.search(case.query))
         return StrategyResult(
             strategy=self.name,
             record_ids=[record.id for record in records],
@@ -157,7 +191,9 @@ class Hybrid(Strategy):
 
 STRATEGIES: dict[str, Strategy] = {
     TurnOnce.name: TurnOnce(),
-    PinnedProfile.name: PinnedProfile(),
+    OracleProfile.name: OracleProfile(),
+    PinnedPolicy.name: PinnedPolicy(),
+    ConstraintGate.name: ConstraintGate(),
     EntityIndex.name: EntityIndex(),
     MidTurnRecall.name: MidTurnRecall(),
     CyclicRecall.name: CyclicRecall(max_rounds=3),

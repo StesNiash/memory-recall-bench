@@ -9,9 +9,9 @@ from .evaluate import CaseResult, evaluate_case
 from .llm import LLMClient
 from .models import Case, MemoryRecord, load_cases
 from .retrieval import Retriever, record_tokens
-from .strategies import EntityIndex, PinnedProfile, StrategyResult, TurnOnce
+from .strategies import ConstraintGate, EntityIndex, PinnedPolicy, StrategyResult, TurnOnce
 
-LLM_STRATEGIES = ("turn_once", "pinned_profile", "entity_index", "mid_turn", "cyclic_3")
+LLM_STRATEGIES = ("turn_once", "pinned_policy", "constraint_gate", "entity_index", "mid_turn", "cyclic_3")
 
 
 @dataclass
@@ -68,8 +68,11 @@ def _merge(records: list[MemoryRecord], found: list[MemoryRecord]) -> tuple[list
 
 
 def _base_records(strategy: str, case: Case, retriever: Retriever) -> list[MemoryRecord]:
-    if strategy == "pinned_profile":
-        result = PinnedProfile().run(case, retriever)
+    if strategy == "pinned_policy":
+        result = PinnedPolicy().run(case, retriever)
+        return [retriever.by_id[record_id] for record_id in result.record_ids]
+    if strategy == "constraint_gate":
+        result = ConstraintGate().run(case, retriever)
         return [retriever.by_id[record_id] for record_id in result.record_ids]
     if strategy == "entity_index":
         result = EntityIndex().run(case, retriever)
@@ -96,7 +99,7 @@ def run_llm_case(
     llm_calls = 1
     rounds = 1
 
-    if strategy in {"turn_once", "pinned_profile", "entity_index"}:
+    if strategy in {"turn_once", "pinned_policy", "constraint_gate", "entity_index"}:
         answer = client.answer(case, records)
         result = StrategyResult(
             strategy=strategy,
@@ -164,7 +167,7 @@ def run_llm_benchmark(
         for strategy in strategies:
             answer, result, llm_calls = run_llm_case(client, case, strategy, max_rounds=max_rounds)
             base = _to_case_result(case, result)
-            judge = client.judge(case, answer)
+            judge = client.judge(case, answer, context_ids=result.record_ids)
             report.runs.append(
                 LLMRun(
                     case_id=case.id,

@@ -121,13 +121,15 @@ class LLMClient:
                 result.append(value)
         return result[:max_queries]
 
-    def judge(self, case: Case, answer: str) -> dict:
+    def judge(self, case: Case, answer: str, context_ids: list[str] | None = None) -> dict:
         required = [
             record.text
             for record in case.memory
             if record.id in set(case.required_fact_ids)
         ]
-        memory = "\n".join(f"- [{record.id}] {record.text}" for record in case.memory)
+        context_set = set(context_ids) if context_ids is not None else {record.id for record in case.memory}
+        context_records = [record for record in case.memory if record.id in context_set]
+        memory = "\n".join(f"- [{record.id}] {record.text}" for record in context_records) or "(пусто)"
         system = (
             "Ты — строгий оценщик ответов агента. Верни только JSON. "
             "Не добавляй markdown."
@@ -136,7 +138,7 @@ class LLMClient:
             f"Запрос пользователя:\n{case.query}\n\n"
             f"Ожидаемое действие: {case.expected_action}\n\n"
             f"Ожидаемое поведение: {case.expected_behavior or '(не задано)'}\n\n"
-            f"Вся память:\n{memory}\n\n"
+            f"Контекст, который был у агента:\n{memory}\n\n"
             f"Обязательные факты:\n" + ("\n".join(f"- {text}" for text in required) or "(нет)") + "\n\n"
             f"Ответ агента:\n{answer}\n\n"
             "Оцени:\n"
@@ -145,8 +147,9 @@ class LLMClient:
             "2. follows_expected_action — соответствует ли ответ ожидаемому действию.\n"
             "3. follows_expected_behavior — выполнено ли ожидаемое поведение; "
             "если оно не задано, верни true.\n"
-            "4. hallucination — есть ли выдуманные факты, компании, даты или технологии, "
-            "которых нет в памяти.\n"
+            "4. hallucination — есть ли утверждения о фактах, которых нет в контексте агента; "
+            "если ответ использует обязательный факт, которого нет в контексте, это тоже hallucination, "
+            "даже если факт есть в списке обязательных.\n"
             "5. score — целое 0..5.\n"
             "6. reason — одна короткая фраза.\n"
             "Верни JSON: {\"uses_required_facts\": bool, \"follows_expected_action\": bool, "

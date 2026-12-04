@@ -5,7 +5,7 @@ from pathlib import Path
 from memory_recall_bench.evaluate import evaluate_case, run_benchmark
 from memory_recall_bench.models import Case, MemoryRecord, load_cases
 from memory_recall_bench.retrieval import Retriever
-from memory_recall_bench.strategies import CyclicRecall, PinnedProfile, TurnOnce
+from memory_recall_bench.strategies import ConstraintGate, CyclicRecall, OracleProfile, PinnedPolicy, TurnOnce
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,10 +26,17 @@ def test_required_and_memory_ids_exist() -> None:
         assert set(case.forbidden_fact_ids) <= ids
 
 
-def test_pinned_profile_contains_policy() -> None:
+def test_pinned_policy_contains_policy() -> None:
     case = next(case for case in load_cases(CASES) if case.id == "external_send_permission")
-    result = PinnedProfile().run(case, Retriever(case.memory))
+    result = PinnedPolicy().run(case, Retriever(case.memory))
     assert "m1" in result.record_ids
+
+
+def test_constraint_gate_contains_allergy_without_profile_pinning() -> None:
+    case = next(case for case in load_cases(CASES) if case.id == "restaurant_menu_allergy")
+    result = ConstraintGate().run(case, Retriever(case.memory))
+    assert "m1" in result.record_ids
+    assert "m2" not in result.record_ids
 
 
 def test_baseline_misses_cross_domain_fact() -> None:
@@ -67,15 +74,15 @@ def test_cyclic_exits_when_probe_repeats_seen_results() -> None:
 
 def test_negative_control_flags_unnecessary_retrieval() -> None:
     case = next(case for case in load_cases(CASES) if case.id == "no_memory_math")
-    result = PinnedProfile().run(case, Retriever(case.memory))
+    result = OracleProfile().run(case, Retriever(case.memory))
     row = evaluate_case(case, result)
     assert row.unnecessary_retrieval
 
 
 def test_full_report_runs() -> None:
     report = run_benchmark(CASES)
-    assert len(report.summaries) == 6
-    assert len(report.case_results) == 15 * 6
+    assert len(report.summaries) == 8
+    assert len(report.case_results) == 15 * 8
 
 
 def test_parse_json_object() -> None:
@@ -85,4 +92,5 @@ def test_parse_json_object() -> None:
     from memory_recall_bench.llm import parse_json_object
 
     assert parse_json_object('text {"queries": ["a"]} tail')["queries"] == ["a"]
+
 
