@@ -68,7 +68,7 @@ def test_cyclic_exits_when_probe_repeats_seen_results() -> None:
         probes=["alpha"],
     )
     result = CyclicRecall(max_rounds=3).run(case, Retriever(case.memory))
-    assert result.calls == 2
+    assert result.calls == 1
     assert result.rounds == 1
 
 
@@ -81,8 +81,8 @@ def test_negative_control_flags_unnecessary_retrieval() -> None:
 
 def test_full_report_runs() -> None:
     report = run_benchmark(CASES)
-    assert len(report.summaries) == 8
-    assert len(report.case_results) == 15 * 8
+    assert len(report.summaries) == 9
+    assert len(report.case_results) == 15 * 9
 
 
 def test_parse_json_object() -> None:
@@ -92,5 +92,7 @@ def test_parse_json_object() -> None:
     from memory_recall_bench.llm import parse_json_object
 
     assert parse_json_object('text {"queries": ["a"]} tail')["queries"] == ["a"]
+
+
 
 

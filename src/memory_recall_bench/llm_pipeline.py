@@ -18,6 +18,7 @@ LLM_STRATEGIES = (
     "entity_index",
     "mid_turn",
     "cyclic_3",
+    "cyclic_10",
     "cyclic_summary_3",
 )
 
@@ -102,6 +103,7 @@ def run_llm_case(
     retriever = Retriever(case.memory)
     records = _base_records(strategy, case, retriever)
     seen = {record.id for record in records}
+    queried = {case.query}
     queries = [case.query]
     retrieval_calls = 1
     llm_calls = 1
@@ -134,21 +136,22 @@ def run_llm_case(
                 break
 
             new_any = False
-            duplicate = False
             for probe in probes:
+                if probe in queried:
+                    continue
+                queried.add(probe)
                 queries.append(probe)
                 retrieval_calls += 1
                 found = retriever.search(probe)
                 found_ids = {record.id for record in found}
                 if found_ids and found_ids <= seen:
-                    duplicate = True
-                    break
+                    continue
                 records, new = _merge(records, found)
                 if new:
                     seen.update(record.id for record in new)
                     new_any = True
 
-            if duplicate or not new_any:
+            if not new_any:
                 break
 
             answer = client.answer_with_progress(case, records, summary)
@@ -165,7 +168,12 @@ def run_llm_case(
         )
         return answer, result, llm_calls
 
-    effective_rounds = 1 if strategy == "mid_turn" else max_rounds
+    if strategy == "cyclic_10":
+        effective_rounds = 10
+    elif strategy == "mid_turn":
+        effective_rounds = 1
+    else:
+        effective_rounds = max_rounds
 
     for _ in range(effective_rounds):
         probes = client.propose_queries(case.query, answer, records)
@@ -174,21 +182,22 @@ def run_llm_case(
             break
 
         new_any = False
-        duplicate = False
         for probe in probes:
+            if probe in queried:
+                continue
+            queried.add(probe)
             queries.append(probe)
             retrieval_calls += 1
             found = retriever.search(probe)
             found_ids = {record.id for record in found}
             if found_ids and found_ids <= seen:
-                duplicate = True
-                break
+                continue
             records, new = _merge(records, found)
             if new:
                 seen.update(record.id for record in new)
                 new_any = True
 
-        if duplicate or not new_any:
+        if not new_any:
             break
 
         answer = client.answer(case, records)

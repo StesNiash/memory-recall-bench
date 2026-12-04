@@ -33,6 +33,7 @@ The `restaurant_menu_allergy` case contains five restaurants, Italian and non-It
 - `entity_index` — retrieve records matching query entities, plus one retrieval.
 - `mid_turn` — retrieve for the original query and every scripted or LLM-generated mid-generation probe.
 - `cyclic_3` — up to 3 retrieval cycles. A cycle stops early if a new probe returns only records that were already seen and used.
+- `cyclic_10` — same as `cyclic_3` with a cap of 10; used to test whether the cap is the bottleneck.
 - `cyclic_summary_3` — same as `cyclic_3`, but each round first summarizes the draft/progress/unknowns and feeds that summary into the next probe generation and answer.
 - `hybrid` — pinned records + entity retrieval + up to two probes.
 
@@ -51,6 +52,7 @@ constraint_gate     0.333      0.691      0.297          1            0    19.6 
 entity_index        0.133      0.691      0.297          1            0    16.4   1.00  -0.049
 mid_turn            1.000      0.807      0.165          2            0    35.9   2.93   0.851
 cyclic_3            1.000      0.812      0.158          2            0    34.7   2.73   0.854
+cyclic_10           1.000      0.807      0.165          2            0    35.9   2.93   0.851
 hybrid              0.867      0.679      0.291          2            2    36.8   2.73   0.654
 ```
 
@@ -60,7 +62,8 @@ What this run says:
 - `oracle_profile` helps coverage but pollutes negative controls, so it is not a free win;
 - `constraint_gate` recovers health/technical constraints without pinning a user profile;
 - scripted mid-turn probes recover all required facts in this suite;
-- `cyclic_3` matches `mid_turn` coverage with fewer calls and tokens.
+- `cyclic_3` matches `mid_turn` coverage with fewer calls and tokens;
+- raising the cap to 10 (`cyclic_10`) does not help once early stopping works: the scripted probe list is the actual limit.
 
 This is a smoke-suite result, not a general claim.
 
@@ -76,27 +79,30 @@ export LLM_MODEL=deepseek-chat
 python run_llm.py
 ```
 
-Current LLM results (`deepseek-chat`, 15 cases, 105 runs):
+Current LLM results (`deepseek-chat`, 15 cases, 120 runs):
 
 ```text
 strategy            coverage  precision  pollution  judge  facts  action  behavior  halluc  llm calls  retrievals  tokens
-turn_once              0.133      0.691      0.297   3.27   0.33    1.00      1.00    0.13       1.00        1.00    16.4
-pinned_policy          0.267      0.736      0.236   3.33   0.33    1.00      1.00    0.20       1.00        1.00    18.5
-constraint_gate        0.333      0.691      0.297   4.13   0.60    1.00      1.00    0.07       1.00        1.00    19.6
-entity_index           0.133      0.691      0.297   3.27   0.33    1.00      1.00    0.13       1.00        1.00    16.4
-mid_turn               0.467      0.691      0.286   3.80   0.47    1.00      1.00    0.07       2.07        2.07    22.2
-cyclic_3               0.500      0.741      0.231   3.73   0.47    1.00      1.00    0.07       2.53        2.40    24.0
-cyclic_summary_3       0.467      0.756      0.223   3.60   0.47    1.00      1.00    0.13       3.40        2.53    24.2
+turn_once              0.133      0.691      0.297   3.40   0.33    1.00      1.00    0.13       1.00        1.00    16.4
+pinned_policy          0.267      0.736      0.236   3.33   0.33    1.00      1.00    0.13       1.00        1.00    18.5
+constraint_gate        0.333      0.691      0.297   4.07   0.53    1.00      1.00    0.07       1.00        1.00    19.6
+entity_index           0.133      0.691      0.297   3.33   0.33    1.00      1.00    0.13       1.00        1.00    16.4
+mid_turn               0.567      0.737      0.238   4.13   0.67    1.00      1.00    0.07       2.53        2.47    26.1
+cyclic_3               0.400      0.676      0.301   3.80   0.53    1.00      1.00    0.07       2.93        3.13    24.1
+cyclic_10              0.567      0.741      0.231   4.00   0.60    1.00      1.00    0.13       3.07        3.27    26.4
+cyclic_summary_3       0.767      0.711      0.246   4.33   0.80    1.00      1.00    0.07       5.60        4.33    33.5
 ```
 
 Observations:
 
-- `constraint_gate` had the best judge score (**4.13**) without pinning a user profile; this is the most relevant result for an autonomous agent;
+- `cyclic_summary_3` had the best judge score (**4.33**) and coverage (**0.767**), but at **5.60 LLM calls** per case;
+- `constraint_gate` is the best cheap strategy: **4.07** judge at **1.00** call;
+- `cyclic_10` does not hit the cap: observed rounds were 1–3, because early stopping fires when no probe adds new records;
+- the original early-stop code broke on the **first duplicate probe**, so later probes in the same round were never tried. It now tries all unique probes and stops only when the whole round adds nothing;
+- `cyclic_3` has a lower score than `cyclic_10` because `cyclic_3` stops earlier; the cap is not the bottleneck, probe quality is;
 - `pinned_policy` is cheap and safe, but it does not carry user facts, so it is not enough for personalized choices;
 - `oracle_profile` is absent from the LLM run on purpose: it is an upper bound, not a deployable strategy;
 - in `restaurant_menu_allergy`, `constraint_gate` solved the task: it kept the allergy constraint, retrieved the menus, chose an Italian restaurant, offered nut-free dishes, and warned about nut dishes;
-- `cyclic_summary_3` did **not** beat plain `cyclic_3`: 3.60 vs 3.73 judge, 3.40 vs 2.53 LLM calls. It summarized the current monetization question, not the missing legal/IP question, so the next retrieval still missed `m1`;
-- to make summary-guided cycles work, the summary must explicitly track **unknowns by risk category** (legal status, taxes, permissions, constraints), not just the current draft;
 - retrieval coverage is not answer usage: some answers mention the right constraint even when it was not in their context, and the judge is not reliable enough to separate that from recall yet.
 
 ## Run

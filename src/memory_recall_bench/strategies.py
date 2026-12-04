@@ -136,22 +136,27 @@ class MidTurnRecall(Strategy):
 class CyclicRecall(Strategy):
     name = "cyclic_3"
 
-    def __init__(self, max_rounds: int = 3):
+    def __init__(self, max_rounds: int = 3, name: str = "cyclic_3"):
         self.max_rounds = max_rounds
+        self.name = name
 
     def run(self, case: Case, retriever: Retriever) -> StrategyResult:
         queries = [case.query] + list(case.probes)
         records: list[MemoryRecord] = []
         seen_ids: set[str] = set()
+        queried: set[str] = set()
         calls = 0
         rounds = 0
 
         for query in queries[: self.max_rounds]:
+            if query in queried:
+                continue
+            queried.add(query)
             calls += 1
             found = retriever.search(query)
             found_ids = {record.id for record in found}
             if found_ids and found_ids <= seen_ids:
-                break
+                continue
             new_records = [record for record in found if record.id not in seen_ids]
             if not new_records:
                 continue
@@ -197,5 +202,6 @@ STRATEGIES: dict[str, Strategy] = {
     EntityIndex.name: EntityIndex(),
     MidTurnRecall.name: MidTurnRecall(),
     CyclicRecall.name: CyclicRecall(max_rounds=3),
+    "cyclic_10": CyclicRecall(max_rounds=10, name="cyclic_10"),
     Hybrid.name: Hybrid(),
 }

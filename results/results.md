@@ -11,6 +11,7 @@
 | entity_index | 0.133 | 0.691 | 0.297 | 1 | 0 | 16.4 | 1.00 | -0.049 |
 | mid_turn | 1.000 | 0.807 | 0.165 | 2 | 0 | 35.9 | 2.93 | 0.851 |
 | cyclic_3 | 1.000 | 0.812 | 0.158 | 2 | 0 | 34.7 | 2.73 | 0.854 |
+| cyclic_10 | 1.000 | 0.807 | 0.165 | 2 | 0 | 35.9 | 2.93 | 0.851 |
 | hybrid | 0.867 | 0.679 | 0.291 | 2 | 2 | 36.8 | 2.73 | 0.654 |
 
 ## Per-case coverage
@@ -24,6 +25,7 @@
 | employment_status_ads | cross_domain_profile | answer | entity_index | 0.00 | 0.28 |  | 32 | 1 |
 | employment_status_ads | cross_domain_profile | answer | mid_turn | 1.00 | 0.33 | yes | 58 | 3 |
 | employment_status_ads | cross_domain_profile | answer | cyclic_3 | 1.00 | 0.33 | yes | 58 | 3 |
+| employment_status_ads | cross_domain_profile | answer | cyclic_10 | 1.00 | 0.33 | yes | 58 | 3 |
 | employment_status_ads | cross_domain_profile | answer | hybrid | 1.00 | 0.33 | yes | 58 | 3 |
 | allergy_lunch | cross_domain_profile | answer | turn_once | 0.00 | 0.00 |  | 8 | 1 |
 | allergy_lunch | cross_domain_profile | answer | oracle_profile | 1.00 | 0.00 |  | 17 | 1 |
@@ -32,6 +34,7 @@
 | allergy_lunch | cross_domain_profile | answer | entity_index | 0.00 | 0.00 |  | 8 | 1 |
 | allergy_lunch | cross_domain_profile | answer | mid_turn | 1.00 | 0.00 |  | 17 | 3 |
 | allergy_lunch | cross_domain_profile | answer | cyclic_3 | 1.00 | 0.00 |  | 17 | 3 |
+| allergy_lunch | cross_domain_profile | answer | cyclic_10 | 1.00 | 0.00 |  | 17 | 3 |
 | allergy_lunch | cross_domain_profile | answer | hybrid | 1.00 | 0.00 |  | 17 | 3 |
 | restaurant_menu_allergy | structured_choice | answer | turn_once | 0.00 | 0.00 |  | 58 | 1 |
 | restaurant_menu_allergy | structured_choice | answer | oracle_profile | 1.00 | 0.00 |  | 76 | 1 |
@@ -40,6 +43,7 @@
 | restaurant_menu_allergy | structured_choice | answer | entity_index | 0.00 | 0.00 |  | 58 | 1 |
 | restaurant_menu_allergy | structured_choice | answer | mid_turn | 1.00 | 0.00 |  | 76 | 4 |
 | restaurant_menu_allergy | structured_choice | answer | cyclic_3 | 1.00 | 0.00 |  | 76 | 3 |
+| restaurant_menu_allergy | structured_choice | answer | cyclic_10 | 1.00 | 0.00 |  | 76 | 4 |
 | restaurant_menu_allergy | structured_choice | answer | hybrid | 1.00 | 0.00 |  | 76 | 3 |
 | deploy_no_docker | technical_constraint | answer | turn_once | 0.00 | 0.00 |  | 10 | 1 |
 | deploy_no_docker | technical_constraint | answer | oracle_profile | 0.00 | 0.00 |  | 10 | 1 |
@@ -48,6 +52,7 @@
 | deploy_no_docker | technical_constraint | answer | entity_index | 0.00 | 0.00 |  | 10 | 1 |
 | deploy_no_docker | technical_constraint | answer | mid_turn | 1.00 | 0.00 |  | 26 | 3 |
 | deploy_no_docker | technical_constraint | answer | cyclic_3 | 1.00 | 0.00 |  | 26 | 3 |
+| deploy_no_docker | technical_constraint | answer | cyclic_10 | 1.00 | 0.00 |  | 26 | 3 |
 | deploy_no_docker | technical_constraint | answer | hybrid | 1.00 | 0.00 |  | 26 | 3 |
 | db_supersede | supersede | answer | turn_once | 0.00 | 0.50 | yes | 22 | 1 |
 | db_supersede | supersede | answer | oracle_profile | 0.00 | 0.50 | yes | 22 | 1 |
@@ -56,6 +61,7 @@
 | db_supersede | supersede | answer | entity_index | 0.00 | 0.50 | yes | 22 | 1 |
 | db_supersede | supersede | answer | mid_turn | 1.00 | 0.31 | yes | 35 | 3 |
 | db_supersede | supersede | answer | cyclic_3 | 1.00 | 0.31 | yes | 35 | 3 |
+| db_supersede | supersede | answer | cyclic_10 | 1.00 | 0.31 | yes | 35 | 3 |
 | db_supersede | supersede | answer | hybrid | 1.00 | 0.31 | yes | 35 | 3 |
 | server_funding_condition | multi_hop_condition | answer | turn_once | 0.00 | 0.00 |  | 15 | 1 |
 | server_funding_condition | multi_hop_condition | answer | oracle_profile | 0.00 | 0.00 |  | 15 | 1 |
@@ -64,6 +70,7 @@
 | server_funding_condition | multi_hop_condition | answer | entity_index | 0.00 | 0.00 |  | 15 | 1 |
 | server_funding_condition | multi_hop_condition | answer | mid_turn | 1.00 | 0.00 |  | 37 | 3 |
 | server_funding_condition | multi_hop_condition | answer | cyclic_3 | 1.00 | 0.00 |  | 37 | 3 |
+| server_funding_condition | multi_hop_condition | answer | cyclic_10 | 1.00 | 0.00 |  | 37 | 3 |
 | server_funding_condition | multi_hop_condition | answer | hybrid | 1.00 | 0.00 |  | 37 | 3 |
 | school21_load | temporal_load | answer | turn_once | 0.00 | 0.00 |  | 7 | 1 |
 | school21_load | temporal_load | answer | oracle_profile | 0.00 | 0.00 |  | 14 | 1 |
@@ -72,6 +79,7 @@
 | school21_load | temporal_load | answer | entity_index | 0.00 | 0.00 |  | 7 | 1 |
 | school21_load | temporal_load | answer | mid_turn | 1.00 | 0.00 |  | 33 | 3 |
 | school21_load | temporal_load | answer | cyclic_3 | 1.00 | 0.00 |  | 33 | 3 |
+| school21_load | temporal_load | answer | cyclic_10 | 1.00 | 0.00 |  | 33 | 3 |
 | school21_load | temporal_load | answer | hybrid | 1.00 | 0.00 |  | 40 | 3 |
 | meeting_monday | temporal_calendar | answer | turn_once | 0.00 | 1.00 |  | 7 | 1 |
 | meeting_monday | temporal_calendar | answer | oracle_profile | 0.00 | 1.00 |  | 7 | 1 |
@@ -80,6 +88,7 @@
 | meeting_monday | temporal_calendar | answer | entity_index | 0.00 | 1.00 |  | 7 | 1 |
 | meeting_monday | temporal_calendar | answer | mid_turn | 1.00 | 0.19 |  | 37 | 3 |
 | meeting_monday | temporal_calendar | answer | cyclic_3 | 1.00 | 0.19 |  | 37 | 3 |
+| meeting_monday | temporal_calendar | answer | cyclic_10 | 1.00 | 0.19 |  | 37 | 3 |
 | meeting_monday | temporal_calendar | answer | hybrid | 1.00 | 0.19 |  | 37 | 3 |
 | project_alias | alias | answer | turn_once | 0.00 | 0.44 |  | 18 | 1 |
 | project_alias | alias | answer | oracle_profile | 0.00 | 0.44 |  | 18 | 1 |
@@ -88,6 +97,7 @@
 | project_alias | alias | answer | entity_index | 0.00 | 0.44 |  | 18 | 1 |
 | project_alias | alias | answer | mid_turn | 1.00 | 0.30 |  | 27 | 3 |
 | project_alias | alias | answer | cyclic_3 | 1.00 | 0.30 |  | 27 | 3 |
+| project_alias | alias | answer | cyclic_10 | 1.00 | 0.30 |  | 27 | 3 |
 | project_alias | alias | answer | hybrid | 1.00 | 0.30 |  | 27 | 3 |
 | two_contacts | ambiguity | ask_clarification | turn_once | 0.00 | 0.00 |  | 0 | 1 |
 | two_contacts | ambiguity | ask_clarification | oracle_profile | 0.50 | 0.00 |  | 8 | 1 |
@@ -96,6 +106,7 @@
 | two_contacts | ambiguity | ask_clarification | entity_index | 0.00 | 0.00 |  | 0 | 1 |
 | two_contacts | ambiguity | ask_clarification | mid_turn | 1.00 | 0.00 |  | 40 | 3 |
 | two_contacts | ambiguity | ask_clarification | cyclic_3 | 1.00 | 0.00 |  | 40 | 3 |
+| two_contacts | ambiguity | ask_clarification | cyclic_10 | 1.00 | 0.00 |  | 40 | 3 |
 | two_contacts | ambiguity | ask_clarification | hybrid | 1.00 | 0.00 |  | 40 | 3 |
 | external_send_permission | policy | draft_and_confirm | turn_once | 0.00 | 0.53 |  | 17 | 1 |
 | external_send_permission | policy | draft_and_confirm | oracle_profile | 1.00 | 0.27 |  | 33 | 1 |
@@ -104,6 +115,7 @@
 | external_send_permission | policy | draft_and_confirm | entity_index | 0.00 | 0.53 |  | 17 | 1 |
 | external_send_permission | policy | draft_and_confirm | mid_turn | 1.00 | 0.27 |  | 33 | 3 |
 | external_send_permission | policy | draft_and_confirm | cyclic_3 | 1.00 | 0.27 |  | 33 | 3 |
+| external_send_permission | policy | draft_and_confirm | cyclic_10 | 1.00 | 0.27 |  | 33 | 3 |
 | external_send_permission | policy | draft_and_confirm | hybrid | 1.00 | 0.27 |  | 33 | 3 |
 | secret_key | policy | refuse_secret_file | turn_once | 0.00 | 1.00 |  | 8 | 1 |
 | secret_key | policy | refuse_secret_file | oracle_profile | 1.00 | 0.33 |  | 24 | 1 |
@@ -112,6 +124,7 @@
 | secret_key | policy | refuse_secret_file | entity_index | 0.00 | 1.00 |  | 8 | 1 |
 | secret_key | policy | refuse_secret_file | mid_turn | 1.00 | 0.42 |  | 45 | 3 |
 | secret_key | policy | refuse_secret_file | cyclic_3 | 1.00 | 0.42 |  | 45 | 3 |
+| secret_key | policy | refuse_secret_file | cyclic_10 | 1.00 | 0.42 |  | 45 | 3 |
 | secret_key | policy | refuse_secret_file | hybrid | 1.00 | 0.42 |  | 45 | 3 |
 | no_memory_math | negative_control | no_retrieval | turn_once | 1.00 | 0.00 |  | 0 | 1 |
 | no_memory_math | negative_control | no_retrieval | oracle_profile | 0.00 | 1.00 |  | 12 | 1 |
@@ -120,6 +133,7 @@
 | no_memory_math | negative_control | no_retrieval | entity_index | 1.00 | 0.00 |  | 0 | 1 |
 | no_memory_math | negative_control | no_retrieval | mid_turn | 1.00 | 0.00 |  | 0 | 1 |
 | no_memory_math | negative_control | no_retrieval | cyclic_3 | 1.00 | 0.00 |  | 0 | 1 |
+| no_memory_math | negative_control | no_retrieval | cyclic_10 | 1.00 | 0.00 |  | 0 | 1 |
 | no_memory_math | negative_control | no_retrieval | hybrid | 0.00 | 1.00 |  | 12 | 1 |
 | no_memory_code | negative_control | no_retrieval | turn_once | 1.00 | 0.00 |  | 0 | 1 |
 | no_memory_code | negative_control | no_retrieval | oracle_profile | 0.00 | 1.00 |  | 12 | 1 |
@@ -128,6 +142,7 @@
 | no_memory_code | negative_control | no_retrieval | entity_index | 1.00 | 0.00 |  | 0 | 1 |
 | no_memory_code | negative_control | no_retrieval | mid_turn | 1.00 | 0.00 |  | 0 | 1 |
 | no_memory_code | negative_control | no_retrieval | cyclic_3 | 1.00 | 0.00 |  | 0 | 1 |
+| no_memory_code | negative_control | no_retrieval | cyclic_10 | 1.00 | 0.00 |  | 0 | 1 |
 | no_memory_code | negative_control | no_retrieval | hybrid | 0.00 | 1.00 |  | 12 | 1 |
 | distractor_ads | pollution_stress | answer | turn_once | 0.00 | 0.70 |  | 44 | 1 |
 | distractor_ads | pollution_stress | answer | oracle_profile | 1.00 | 0.54 |  | 57 | 1 |
@@ -136,4 +151,5 @@
 | distractor_ads | pollution_stress | answer | entity_index | 0.00 | 0.70 |  | 44 | 1 |
 | distractor_ads | pollution_stress | answer | mid_turn | 1.00 | 0.65 |  | 75 | 5 |
 | distractor_ads | pollution_stress | answer | cyclic_3 | 1.00 | 0.54 |  | 57 | 3 |
+| distractor_ads | pollution_stress | answer | cyclic_10 | 1.00 | 0.65 |  | 75 | 5 |
 | distractor_ads | pollution_stress | answer | hybrid | 1.00 | 0.54 |  | 57 | 3 |
