@@ -11,7 +11,15 @@ from .models import Case, MemoryRecord, load_cases
 from .retrieval import Retriever, record_tokens
 from .strategies import ConstraintGate, EntityIndex, PinnedPolicy, StrategyResult, TurnOnce
 
-LLM_STRATEGIES = ("turn_once", "pinned_policy", "constraint_gate", "entity_index", "mid_turn", "cyclic_3")
+LLM_STRATEGIES = (
+    "turn_once",
+    "pinned_policy",
+    "constraint_gate",
+    "entity_index",
+    "mid_turn",
+    "cyclic_3",
+    "cyclic_summary_3",
+)
 
 
 @dataclass
@@ -111,6 +119,52 @@ def run_llm_case(
         return answer, result, llm_calls
 
     answer = client.answer(case, records)
+    if strategy == "cyclic_summary_3":
+        summary = client.summarize(case, answer, records)
+        llm_calls += 1
+        for _ in range(max_rounds):
+            probes = client.propose_queries_with_summary(
+                case.query,
+                answer,
+                records,
+                summary,
+            )
+            llm_calls += 1
+            if not probes:
+                break
+
+            new_any = False
+            duplicate = False
+            for probe in probes:
+                queries.append(probe)
+                retrieval_calls += 1
+                found = retriever.search(probe)
+                found_ids = {record.id for record in found}
+                if found_ids and found_ids <= seen:
+                    duplicate = True
+                    break
+                records, new = _merge(records, found)
+                if new:
+                    seen.update(record.id for record in new)
+                    new_any = True
+
+            if duplicate or not new_any:
+                break
+
+            answer = client.answer_with_progress(case, records, summary)
+            summary = client.summarize(case, answer, records)
+            llm_calls += 2
+            rounds += 1
+
+        result = StrategyResult(
+            strategy=strategy,
+            record_ids=[record.id for record in records],
+            queries=queries,
+            calls=retrieval_calls,
+            rounds=rounds,
+        )
+        return answer, result, llm_calls
+
     effective_rounds = 1 if strategy == "mid_turn" else max_rounds
 
     for _ in range(effective_rounds):

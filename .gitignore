@@ -10,3 +10,4 @@ build/
 !.env.example
 results/llm_smoke*
 results/llm_run.*
+results/*smoke*

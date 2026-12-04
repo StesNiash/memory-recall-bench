@@ -33,6 +33,7 @@ The `restaurant_menu_allergy` case contains five restaurants, Italian and non-It
 - `entity_index` — retrieve records matching query entities, plus one retrieval.
 - `mid_turn` — retrieve for the original query and every scripted or LLM-generated mid-generation probe.
 - `cyclic_3` — up to 3 retrieval cycles. A cycle stops early if a new probe returns only records that were already seen and used.
+- `cyclic_summary_3` — same as `cyclic_3`, but each round first summarizes the draft/progress/unknowns and feeds that summary into the next probe generation and answer.
 - `hybrid` — pinned records + entity retrieval + up to two probes.
 
 `oracle_profile` is deliberately kept as an upper bound. It is not a production strategy for an autonomous agent that has no user in the loop. The realistic candidates are `pinned_policy` and `constraint_gate`.
@@ -75,24 +76,27 @@ export LLM_MODEL=deepseek-chat
 python run_llm.py
 ```
 
-Current LLM results (`deepseek-chat`, 15 cases, 90 runs):
+Current LLM results (`deepseek-chat`, 15 cases, 105 runs):
 
 ```text
-strategy         coverage  precision  pollution  judge  facts  action  behavior  halluc  llm calls  retrievals  tokens
-turn_once           0.133      0.691      0.297   3.40   0.33    1.00      1.00    0.13       1.00        1.00    16.4
-pinned_policy       0.267      0.736      0.236   3.40   0.33    1.00      1.00    0.13       1.00        1.00    18.5
-constraint_gate     0.333      0.691      0.297   3.93   0.53    1.00      1.00    0.07       1.00        1.00    19.6
-entity_index        0.133      0.691      0.297   3.27   0.33    1.00      1.00    0.13       1.00        1.00    16.4
-mid_turn            0.400      0.719      0.266   3.53   0.40    1.00      1.00    0.13       2.07        2.13    21.2
-cyclic_3            0.467      0.720      0.249   3.47   0.40    1.00      1.00    0.13       2.00        2.33    23.7
+strategy            coverage  precision  pollution  judge  facts  action  behavior  halluc  llm calls  retrievals  tokens
+turn_once              0.133      0.691      0.297   3.27   0.33    1.00      1.00    0.13       1.00        1.00    16.4
+pinned_policy          0.267      0.736      0.236   3.33   0.33    1.00      1.00    0.20       1.00        1.00    18.5
+constraint_gate        0.333      0.691      0.297   4.13   0.60    1.00      1.00    0.07       1.00        1.00    19.6
+entity_index           0.133      0.691      0.297   3.27   0.33    1.00      1.00    0.13       1.00        1.00    16.4
+mid_turn               0.467      0.691      0.286   3.80   0.47    1.00      1.00    0.07       2.07        2.07    22.2
+cyclic_3               0.500      0.741      0.231   3.73   0.47    1.00      1.00    0.07       2.53        2.40    24.0
+cyclic_summary_3       0.467      0.756      0.223   3.60   0.47    1.00      1.00    0.13       3.40        2.53    24.2
 ```
 
 Observations:
 
-- `constraint_gate` had the best judge score (**3.93**) without pinning a user profile; this is the most relevant result for an autonomous agent;
+- `constraint_gate` had the best judge score (**4.13**) without pinning a user profile; this is the most relevant result for an autonomous agent;
 - `pinned_policy` is cheap and safe, but it does not carry user facts, so it is not enough for personalized choices;
 - `oracle_profile` is absent from the LLM run on purpose: it is an upper bound, not a deployable strategy;
 - in `restaurant_menu_allergy`, `constraint_gate` solved the task: it kept the allergy constraint, retrieved the menus, chose an Italian restaurant, offered nut-free dishes, and warned about nut dishes;
+- `cyclic_summary_3` did **not** beat plain `cyclic_3`: 3.60 vs 3.73 judge, 3.40 vs 2.53 LLM calls. It summarized the current monetization question, not the missing legal/IP question, so the next retrieval still missed `m1`;
+- to make summary-guided cycles work, the summary must explicitly track **unknowns by risk category** (legal status, taxes, permissions, constraints), not just the current draft;
 - retrieval coverage is not answer usage: some answers mention the right constraint even when it was not in their context, and the judge is not reliable enough to separate that from recall yet.
 
 ## Run

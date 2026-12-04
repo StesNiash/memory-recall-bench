@@ -81,6 +81,55 @@ class LLMClient:
         )
         return self.chat(system, user)
 
+    def answer_with_progress(
+        self,
+        case: Case,
+        records: list[MemoryRecord],
+        progress: str,
+    ) -> str:
+        if not progress:
+            return self.answer(case, records)
+        from dataclasses import replace
+
+        progressed = replace(
+            case,
+            query=case.query + "\n\nТекущий прогресс агента:\n" + progress,
+        )
+        return self.answer(progressed, records)
+
+    def summarize(
+        self,
+        case: Case,
+        answer: str,
+        records: list[MemoryRecord],
+    ) -> str:
+        known = "\n".join(f"- {record.text}" for record in records) or "(пусто)"
+        system = (
+            "Ты — модуль состояния агента. Сожми текущее состояние для следующего шага. "
+            "Верни 2–4 предложения без воды: что уже предложено, что спрошено у пользователя, "
+            "какие допущения и unknowns остались, что делать дальше. "
+            "Отдельно перечисли unknowns, которые могут изменить ответ: права, статус, налоги, ограничения. "
+            "Не выдумывай факты, которых нет в контексте."
+        )
+        user = (
+            f"Запрос пользователя:\n{case.query}\n\n"
+            f"Контекст агента:\n{known}\n\n"
+            f"Текущий ответ агента:\n{answer}\n\n"
+            "Сожми состояние и назови открытые вопросы."
+        )
+        return self.chat(system, user, max_tokens=300)
+
+    def propose_queries_with_summary(
+        self,
+        query: str,
+        draft: str,
+        records: list[MemoryRecord],
+        summary: str,
+        max_queries: int = 2,
+    ) -> list[str]:
+        enriched_draft = draft + "\n\nТекущий прогресс агента:\n" + summary
+        return self.propose_queries(query, enriched_draft, records, max_queries=max_queries)
+
     def propose_queries(
         self,
         query: str,
