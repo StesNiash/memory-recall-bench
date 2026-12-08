@@ -35,6 +35,10 @@ The `restaurant_menu_allergy` case contains five restaurants, Italian and non-It
 - `cyclic_3` — up to 3 retrieval cycles. A cycle stops early if a new probe returns only records that were already seen and used.
 - `cyclic_10` — same as `cyclic_3` with a cap of 10; used to test whether the cap is the bottleneck.
 - `cyclic_summary_3` — same as `cyclic_3`, but each round first summarizes the draft/progress/unknowns and feeds that summary into the next probe generation and answer.
+- `subgoal_recall` — ReCAP-inspired: plan subgoals, retrieve for `parent goal + subgoal`, and keep the parent goal in every query.
+- `state_snapshot` — InfiAgent-inspired: simulate a workspace snapshot, retrieve from state plus recent actions, and re-inject only the compact state.
+- `voi_cycle` — cyclic retrieval with a value-of-information stop: continue only while new records are high-value or change the decision.
+- `critic_cycle` — ContReAct/advisor-inspired: a critic looks for blocking gaps, then targeted probes fill them; falls back to a small checklist when the critic finds nothing.
 - `hybrid` — pinned records + entity retrieval + up to two probes.
 
 `oracle_profile` is deliberately kept as an upper bound. It is not a production strategy for an autonomous agent that has no user in the loop. The realistic candidates are `pinned_policy` and `constraint_gate`.
@@ -53,6 +57,9 @@ entity_index        0.133      0.691      0.297          1            0    16.4 
 mid_turn            1.000      0.807      0.165          2            0    35.9   2.93   0.851
 cyclic_3            1.000      0.812      0.158          2            0    34.7   2.73   0.854
 cyclic_10           1.000      0.807      0.165          2            0    35.9   2.93   0.851
+subgoal_recall      1.000      0.807      0.165          2            0    35.9   2.07   0.851
+state_snapshot      1.000      0.778      0.180          3            0    38.2   2.07   0.810
+voi_cycle           0.900      0.807      0.156          2            0    29.5   2.60   0.755
 hybrid              0.867      0.679      0.291          2            2    36.8   2.73   0.654
 ```
 
@@ -63,7 +70,10 @@ What this run says:
 - `constraint_gate` recovers health/technical constraints without pinning a user profile;
 - scripted mid-turn probes recover all required facts in this suite;
 - `cyclic_3` matches `mid_turn` coverage with fewer calls and tokens;
-- raising the cap to 10 (`cyclic_10`) does not help once early stopping works: the scripted probe list is the actual limit.
+- raising the cap to 10 (`cyclic_10`) does not help once early stopping works: the scripted probe list is the actual limit;
+- `subgoal_recall` reaches the same coverage with fewer calls by reusing the parent goal in each subgoal query;
+- `state_snapshot` reaches full coverage but is noisier and more polluted in the deterministic suite;
+- `voi_cycle` trades a little coverage for lower pollution and fewer calls.
 
 This is a smoke-suite result, not a general claim.
 
@@ -79,30 +89,34 @@ export LLM_MODEL=deepseek-chat
 python run_llm.py
 ```
 
-Current LLM results (`deepseek-chat`, 15 cases, 120 runs):
+Current LLM results (`deepseek-chat`, 15 cases, 180 runs):
 
 ```text
 strategy            coverage  precision  pollution  judge  facts  action  behavior  halluc  llm calls  retrievals  tokens
-turn_once              0.133      0.691      0.297   3.40   0.33    1.00      1.00    0.13       1.00        1.00    16.4
+turn_once              0.133      0.691      0.297   3.47   0.33    1.00      1.00    0.13       1.00        1.00    16.4
 pinned_policy          0.267      0.736      0.236   3.33   0.33    1.00      1.00    0.13       1.00        1.00    18.5
-constraint_gate        0.333      0.691      0.297   4.07   0.53    1.00      1.00    0.07       1.00        1.00    19.6
-entity_index           0.133      0.691      0.297   3.33   0.33    1.00      1.00    0.13       1.00        1.00    16.4
-mid_turn               0.567      0.737      0.238   4.13   0.67    1.00      1.00    0.07       2.53        2.47    26.1
-cyclic_3               0.400      0.676      0.301   3.80   0.53    1.00      1.00    0.07       2.93        3.13    24.1
-cyclic_10              0.567      0.741      0.231   4.00   0.60    1.00      1.00    0.13       3.07        3.27    26.4
-cyclic_summary_3       0.767      0.711      0.246   4.33   0.80    1.00      1.00    0.07       5.60        4.33    33.5
+constraint_gate        0.333      0.691      0.297   4.00   0.53    1.00      1.00    0.07       1.00        1.00    19.6
+entity_index           0.133      0.691      0.297   3.27   0.33    1.00      1.00    0.13       1.00        1.00    16.4
+mid_turn               0.600      0.661      0.305   4.07   0.60    1.00      1.00    0.07       2.53        2.60    28.7
+cyclic_3               0.600      0.714      0.244   3.93   0.60    1.00      1.00    0.07       3.07        3.07    28.2
+cyclic_10              0.467      0.741      0.231   3.80   0.53    1.00      1.00    0.07       2.80        3.13    24.7
+cyclic_summary_3       0.767      0.706      0.249   4.47   0.80    1.00      1.00    0.00       5.40        4.07    32.2
+subgoal_recall         0.533      0.629      0.328   4.20   0.67    1.00      1.00    0.07       3.00        3.13    31.3
+state_snapshot         1.000      0.778      0.180   4.87   0.87    1.00      1.00    0.00       1.00        2.07    38.2
+voi_cycle              0.567      0.741      0.231   3.93   0.60    1.00      1.00    0.07       2.93        3.27    26.4
+critic_cycle           0.867      0.718      0.251   4.67   0.87    1.00      1.00    0.00       4.13        5.80    35.4
 ```
 
 Observations:
 
-- `cyclic_summary_3` had the best judge score (**4.33**) and coverage (**0.767**), but at **5.60 LLM calls** per case;
-- `constraint_gate` is the best cheap strategy: **4.07** judge at **1.00** call;
-- `cyclic_10` does not hit the cap: observed rounds were 1–3, because early stopping fires when no probe adds new records;
+- `state_snapshot` had the best judge score (**4.87**) and full coverage, with only **1.00** LLM call; caveat: it uses the scripted probe list as its workspace actions, so it is a simulated state snapshot, not a full InfiAgent implementation;
+- `critic_cycle` reached **4.67** judge and **0.867** coverage; the pure critic often found no gaps, so the final version falls back to a small checklist when the critic is silent;
+- `cyclic_summary_3` is still strong (**4.47**) but costs **5.40** LLM calls;
+- `subgoal_recall` is cheaper (**3.00** calls) and reaches **4.20**, but its subgoal planner misses cross-domain legal/tax facts;
+- `voi_cycle` is cheap and precise, but the value threshold is still hand-tuned and loses coverage;
+- `constraint_gate` remains the best one-call safety layer: **4.00** judge at **1.00** call;
+- `cyclic_10` does not hit the cap: early stopping fires before round 10;
 - the original early-stop code broke on the **first duplicate probe**, so later probes in the same round were never tried. It now tries all unique probes and stops only when the whole round adds nothing;
-- `cyclic_3` has a lower score than `cyclic_10` because `cyclic_3` stops earlier; the cap is not the bottleneck, probe quality is;
-- `pinned_policy` is cheap and safe, but it does not carry user facts, so it is not enough for personalized choices;
-- `oracle_profile` is absent from the LLM run on purpose: it is an upper bound, not a deployable strategy;
-- in `restaurant_menu_allergy`, `constraint_gate` solved the task: it kept the allergy constraint, retrieved the menus, chose an Italian restaurant, offered nut-free dishes, and warned about nut dishes;
 - retrieval coverage is not answer usage: some answers mention the right constraint even when it was not in their context, and the judge is not reliable enough to separate that from recall yet.
 
 ## Run

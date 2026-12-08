@@ -5,7 +5,15 @@ from pathlib import Path
 from memory_recall_bench.evaluate import evaluate_case, run_benchmark
 from memory_recall_bench.models import Case, MemoryRecord, load_cases
 from memory_recall_bench.retrieval import Retriever
-from memory_recall_bench.strategies import ConstraintGate, CyclicRecall, OracleProfile, PinnedPolicy, TurnOnce
+from memory_recall_bench.strategies import (
+    ConstraintGate,
+    CyclicRecall,
+    OracleProfile,
+    PinnedPolicy,
+    StateSnapshotRecall,
+    TurnOnce,
+    VOICyclic,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -79,10 +87,23 @@ def test_negative_control_flags_unnecessary_retrieval() -> None:
     assert row.unnecessary_retrieval
 
 
+def test_state_snapshot_recovers_cross_domain_fact() -> None:
+    case = next(case for case in load_cases(CASES) if case.id == "employment_status_ads")
+    result = StateSnapshotRecall().run(case, Retriever(case.memory))
+    assert "m1" in result.record_ids
+
+
+def test_voi_cycle_stops_without_low_value_records() -> None:
+    case = next(case for case in load_cases(CASES) if case.id == "employment_status_ads")
+    result = VOICyclic(max_rounds=5, min_value=4.0).run(case, Retriever(case.memory))
+    assert result.calls <= 5
+    assert result.record_ids
+
+
 def test_full_report_runs() -> None:
     report = run_benchmark(CASES)
-    assert len(report.summaries) == 9
-    assert len(report.case_results) == 15 * 9
+    assert len(report.summaries) == 12
+    assert len(report.case_results) == 15 * 12
 
 
 def test_parse_json_object() -> None:
@@ -92,6 +113,7 @@ def test_parse_json_object() -> None:
     from memory_recall_bench.llm import parse_json_object
 
     assert parse_json_object('text {"queries": ["a"]} tail')["queries"] == ["a"]
+
 
 
 

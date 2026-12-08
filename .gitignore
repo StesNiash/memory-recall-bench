@@ -11,3 +11,5 @@ build/
 results/llm_smoke*
 results/llm_run.*
 results/*smoke*
+results/*.log
+results/llm_new*

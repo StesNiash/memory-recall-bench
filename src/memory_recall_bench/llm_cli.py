@@ -17,6 +17,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--model", default=os.getenv("LLM_MODEL", "deepseek-chat"))
     parser.add_argument("--base-url", default=os.getenv("OPENAI_BASE_URL", "https://api.deepseek.com/v1"))
     parser.add_argument("--max-rounds", type=int, default=3)
+    parser.add_argument(
+        "--strategies",
+        default=",".join(LLM_STRATEGIES),
+        help="Comma-separated strategy names",
+    )
     return parser
 
 
@@ -44,11 +49,16 @@ def main() -> None:
             model=args.model,
         )
     )
+    selected = tuple(
+        value.strip()
+        for value in args.strategies.split(",")
+        if value.strip()
+    )
     report = run_llm_benchmark(
         cases_path,
         client,
         limit=args.limit,
-        strategies=LLM_STRATEGIES,
+        strategies=selected,
         max_rounds=args.max_rounds,
     )
     save_llm_report(report, json_path, markdown_path)

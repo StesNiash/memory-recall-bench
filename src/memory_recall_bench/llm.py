@@ -170,6 +170,62 @@ class LLMClient:
                 result.append(value)
         return result[:max_queries]
 
+    def plan_subgoals(self, case: Case, max_subgoals: int = 4) -> list[str]:
+        system = (
+            "Ты — планировщик памяти агента. Разбей задачу на 2–4 подзадачи, "
+            "которые надо проверить или найти в памяти перед ответом. "
+            "Верни JSON {\"subgoals\": [\"...\"]}. "
+            "Подзадачи должны быть конкретными запросами к памяти, а не рассуждениями."
+        )
+        user = (
+            f"Задача:\n{case.query}\n\n"
+            "Какие подзадачи нужно проверить?"
+        )
+        raw = self.chat(system, user, max_tokens=300)
+        try:
+            data = parse_json_object(raw)
+            items = data.get("subgoals", [])
+        except Exception:
+            return []
+        result: list[str] = []
+        for item in items:
+            value = str(item).strip()
+            if value and value not in result:
+                result.append(value)
+        return result[:max_subgoals]
+
+    def critique(
+        self,
+        case: Case,
+        answer: str,
+        records: list[MemoryRecord],
+        max_gaps: int = 3,
+    ) -> dict:
+        known = "\n".join(f"- {record.text}" for record in records) or "(пусто)"
+        system = (
+            "Ты — adversarial critic. Не подтверждай ответ; ищи дыры. "
+            "Проверь: неучтённые ограничения, права, правовой статус и налоги, "
+            "предпочтения, противоречия, отсутствующие факты. "
+            "Если задача касается денег, прав, внешних действий, дедлайнов, личных предпочтений "
+            "или ограничений, а в контексте нет явного факта по этой категории — это blocking gap. "
+            f"Верни JSON {{\"blocking_gaps\": [\"...\"], \"queries\": [\"...\"]}} максимум {max_gaps} пунктов. "
+            "Если блокирующих дыр нет — оба списка пустые."
+        )
+        user = (
+            f"Задача:\n{case.query}\n\n"
+            f"Контекст:\n{known}\n\n"
+            f"Ответ:\n{answer}\n\n"
+            "Что может сделать ответ неверным или небезопасным?"
+        )
+        raw = self.chat(system, user, max_tokens=300)
+        try:
+            data = parse_json_object(raw)
+        except Exception:
+            return {"blocking_gaps": [], "queries": []}
+        gaps = [str(item).strip() for item in data.get("blocking_gaps", []) if str(item).strip()]
+        queries = [str(item).strip() for item in data.get("queries", []) if str(item).strip()]
+        return {"blocking_gaps": gaps[:max_gaps], "queries": queries[:max_gaps]}
+
     def judge(self, case: Case, answer: str, context_ids: list[str] | None = None) -> dict:
         required = [
             record.text

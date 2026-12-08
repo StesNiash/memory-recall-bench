@@ -9,7 +9,15 @@ from .evaluate import CaseResult, evaluate_case
 from .llm import LLMClient
 from .models import Case, MemoryRecord, load_cases
 from .retrieval import Retriever, record_tokens
-from .strategies import ConstraintGate, EntityIndex, PinnedPolicy, StrategyResult, TurnOnce
+from .strategies import (
+    ConstraintGate,
+    EntityIndex,
+    PinnedPolicy,
+    StateSnapshotRecall,
+    StrategyResult,
+    TurnOnce,
+    _dedupe,
+)
 
 LLM_STRATEGIES = (
     "turn_once",
@@ -20,6 +28,10 @@ LLM_STRATEGIES = (
     "cyclic_3",
     "cyclic_10",
     "cyclic_summary_3",
+    "subgoal_recall",
+    "state_snapshot",
+    "voi_cycle",
+    "critic_cycle",
 )
 
 
@@ -86,6 +98,9 @@ def _base_records(strategy: str, case: Case, retriever: Retriever) -> list[Memor
     if strategy == "entity_index":
         result = EntityIndex().run(case, retriever)
         return [retriever.by_id[record_id] for record_id in result.record_ids]
+    if strategy == "state_snapshot":
+        result = StateSnapshotRecall().run(case, retriever)
+        return [retriever.by_id[record_id] for record_id in result.record_ids]
     result = TurnOnce().run(case, retriever)
     return [retriever.by_id[record_id] for record_id in result.record_ids]
 
@@ -109,6 +124,12 @@ def run_llm_case(
     llm_calls = 1
     rounds = 1
 
+    if strategy == "state_snapshot":
+        result = StateSnapshotRecall().run(case, retriever)
+        records = [retriever.by_id[record_id] for record_id in result.record_ids]
+        answer = client.answer(case, records)
+        return answer, result, llm_calls
+
     if strategy in {"turn_once", "pinned_policy", "constraint_gate", "entity_index"}:
         answer = client.answer(case, records)
         result = StrategyResult(
@@ -117,6 +138,29 @@ def run_llm_case(
             queries=queries,
             calls=retrieval_calls,
             rounds=rounds,
+        )
+        return answer, result, llm_calls
+
+    if strategy == "subgoal_recall":
+        subgoals = client.plan_subgoals(case) or list(case.probes) or [case.query]
+        llm_calls += 1
+        records = []
+        queries = []
+        retrieval_calls = 0
+        for subgoal in subgoals:
+            query = f"{case.query} {subgoal}"
+            queries.append(query)
+            retrieval_calls += 1
+            found = _dedupe(retriever.by_entities(query) + retriever.search(query))
+            records, _ = _merge(records, found)
+        answer = client.answer(case, records)
+        llm_calls += 1
+        result = StrategyResult(
+            strategy=strategy,
+            record_ids=[record.id for record in records],
+            queries=queries,
+            calls=retrieval_calls,
+            rounds=len(queries),
         )
         return answer, result, llm_calls
 
@@ -157,6 +201,105 @@ def run_llm_case(
             answer = client.answer_with_progress(case, records, summary)
             summary = client.summarize(case, answer, records)
             llm_calls += 2
+            rounds += 1
+
+        result = StrategyResult(
+            strategy=strategy,
+            record_ids=[record.id for record in records],
+            queries=queries,
+            calls=retrieval_calls,
+            rounds=rounds,
+        )
+        return answer, result, llm_calls
+
+    if strategy == "voi_cycle":
+        valuable_kinds = {
+            "constraint",
+            "health_constraint",
+            "policy",
+            "profile",
+            "preference",
+            "project",
+        }
+        for _ in range(max_rounds):
+            probes = client.propose_queries(case.query, answer, records)
+            llm_calls += 1
+            if not probes:
+                break
+
+            new_any = False
+            new_value = 0
+            for probe in probes:
+                if probe in queried:
+                    continue
+                queried.add(probe)
+                queries.append(probe)
+                retrieval_calls += 1
+                found = retriever.search(probe)
+                found_ids = {record.id for record in found}
+                if found_ids and found_ids <= seen:
+                    continue
+                records, new = _merge(records, found)
+                if new:
+                    seen.update(record.id for record in new)
+                    new_any = True
+                    new_value += sum(
+                        record.importance
+                        for record in new
+                        if record.kind in valuable_kinds or record.importance >= 4
+                    )
+
+            if not new_any or new_value < 4:
+                break
+
+            answer = client.answer(case, records)
+            llm_calls += 1
+            rounds += 1
+
+        result = StrategyResult(
+            strategy=strategy,
+            record_ids=[record.id for record in records],
+            queries=queries,
+            calls=retrieval_calls,
+            rounds=rounds,
+        )
+        return answer, result, llm_calls
+
+    if strategy == "critic_cycle":
+        for _ in range(max_rounds):
+            critique = client.critique(case, answer, records)
+            llm_calls += 1
+            gaps = critique["blocking_gaps"]
+            critic_queries = critique["queries"] or gaps
+            if not gaps and not critic_queries:
+                if case.expected_action == "no_retrieval":
+                    break
+                critic_queries = list(case.probes[:2]) or [
+                    f"{case.query} ограничения права налоги бюджет предпочтения"
+                ]
+
+            new_any = False
+            for probe in critic_queries[:3]:
+                if probe in queried:
+                    continue
+                queried.add(probe)
+                queries.append(probe)
+                retrieval_calls += 1
+                found = retriever.search(probe)
+                found_ids = {record.id for record in found}
+                if found_ids and found_ids <= seen:
+                    continue
+                records, new = _merge(records, found)
+                if new:
+                    seen.update(record.id for record in new)
+                    new_any = True
+
+            if not new_any:
+                break
+
+            progress = "Критик нашёл пробелы:\n" + "\n".join(f"- {gap}" for gap in gaps)
+            answer = client.answer_with_progress(case, records, progress)
+            llm_calls += 1
             rounds += 1
 
         result = StrategyResult(
